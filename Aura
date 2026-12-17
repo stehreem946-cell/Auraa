@@ -1,4 +1,4 @@
--- ===== AURA HUB V8 (PART 1/10) =====
+-- ===== AURA HUB V8 (PART 1/12) =====
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -25,7 +25,7 @@ end
 local parentGui = getUiParent()
 if not parentGui then warn("[AURA HUB] No valid UI parent found.") return end
 
-for _, name in ipairs({ "AuraHubLoading", "AuraHubUI", "AuraHubToggle", "AuraHubRailgunMiniUI", "DevtaHamzaLoading", "HamzaHubUI", "HamzaHubToggle" }) do
+for _, name in ipairs({ "AuraHubLoading", "AuraHubUI", "AuraHubToggle", "AuraHubRailgunMiniUI", "AuraHubFlyScopeUI", "DevtaHamzaLoading", "HamzaHubUI", "HamzaHubToggle" }) do
 	local old = parentGui:FindFirstChild(name)
 	if old then pcall(function() old:Destroy() end) end
 end
@@ -54,7 +54,7 @@ local TEXT_LIGHT = Color3.fromRGB(220, 255, 230)
 local TEXT_MUTED = Color3.fromRGB(125, 205, 150)
 local TAB_BG_DARK = Color3.fromRGB(8, 13, 10)
 local TAB_BG_DARK_ACTIVE = Color3.fromRGB(0, 105, 42)
--- ===== AURA HUB V8 (PART 2/10) =====
+-- ===== AURA HUB V8 (PART 2/12) =====
 local function make(class, props, parent)
 	local ok, inst = pcall(Instance.new, class)
 	if not ok or not inst then return nil end
@@ -105,7 +105,7 @@ local function onTap(btn, fn)
 	btn.MouseButton1Click:Connect(trigger)
 	btn.Activated:Connect(trigger)
 end
-
+-- ===== AURA HUB V8 (PART 3/12) =====
 local antiLagEnabled = false
 local overheadEnabled = true
 local activeOverheadGui = nil
@@ -184,7 +184,7 @@ if localPlayer then
 		if overheadEnabled and not antiLagEnabled then attachOverheadBanner(newChar) else removeOverheadBanner() end
 	end)
 end
--- ===== AURA HUB V8 (PART 3/10) =====
+-- ===== AURA HUB V8 (PART 4/12) =====
 local auraState = {
 	enabled = true,
 	orbitalSpeed = 5,
@@ -211,12 +211,17 @@ local ufoState = {
 
 local ufoFlyActive = false
 local flyWorldPos = nil
+local flyCamYaw = 0
+local flyCamPitch = -0.22
 local triggerRailgunShot = nil
+local getScopeWorldTarget = nil
+local flyScopeGui = nil
 local railgunBolts = {}
 
 local function stopUfoFly()
 	ufoFlyActive = false
 	flyWorldPos = nil
+	if flyScopeGui then flyScopeGui.Enabled = false end
 	local cam = Workspace.CurrentCamera
 	if cam and localPlayer and localPlayer.Character then
 		local hum = localPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -282,7 +287,7 @@ local function destroyUfoRig()
 	clearRailgunBolts()
 	if ufoModel then pcall(function() ufoModel:Destroy() end) ufoModel = nil end
 end
--- ===== AURA HUB V8 (PART 4/10) =====
+-- ===== AURA HUB V8 (PART 5/12) =====
 local function buildPulsarRig()
 	destroyAuraRig()
 	if antiLagEnabled or not auraState.enabled or not localPlayer or not localPlayer.Character then return end
@@ -382,7 +387,7 @@ local function buildPulsarRig()
 		end
 	end)
 end
--- ===== AURA HUB V8 (PART 5/10) =====
+-- ===== AURA HUB V8 (PART 6/12) =====
 local function buildCrownRig()
 	destroyCrownRig()
 	if antiLagEnabled or not auraState.crownEnabled or not localPlayer or not localPlayer.Character then return end
@@ -595,7 +600,7 @@ local function buildCrownRig()
 		end
 	end)
 end
--- ===== AURA HUB V8 (PART 6/10) =====
+-- ===== AURA HUB V8 (PART 7/12) =====
 local function buildDetailedUfoRig()
 	destroyUfoRig()
 	if antiLagEnabled or not ufoState.enabled or not localPlayer or not localPlayer.Character then return end
@@ -619,19 +624,13 @@ local function buildDetailedUfoRig()
 	local saucerMidDisc = makeAuraPart("UfoMidDisc", Enum.PartType.Cylinder, Vector3.new(0.18, 2.75, 2.75), hullSteel, Enum.Material.Metal, 0, m, 0.65)
 	local saucerTopPlate = makeAuraPart("UfoTopPlate", Enum.PartType.Cylinder, Vector3.new(0.12, 2.05, 2.05), hullTrim, Enum.Material.Metal, 0, m, 0.7)
 	local saucerBotPlate = makeAuraPart("UfoBotPlate", Enum.PartType.Cylinder, Vector3.new(0.14, 1.65, 1.65), hullDark, Enum.Material.Metal, 0, m, 0.55)
-
 	local topDarkRing = makeAuraPart("UfoTopDarkRing", Enum.PartType.Cylinder, Vector3.new(0.14, 1.45, 1.45), hullDark, Enum.Material.SmoothPlastic, 0, m, 0.25)
 	local topCyanDome = makeAuraPart("UfoTopCyanDome", Enum.PartType.Ball, Vector3.new(0.68, 0.44, 0.68), turquoiseCore, Enum.Material.Neon, 0.05, m, 0.15)
 	local canopyGlass = makeAuraPart("UfoCanopy", Enum.PartType.Ball, Vector3.new(0.96, 0.48, 0.96), Color3.fromRGB(120, 230, 255), Enum.Material.Glass, 0.22, m, 0.35)
 	local canopyCollar = makeAuraPart("UfoCanopyCollar", Enum.PartType.Cylinder, Vector3.new(0.08, 1.04, 1.04), hullDark, Enum.Material.Metal, 0, m, 0.6)
-
 	local emitterCore = makeAuraPart("UfoEmitter", Enum.PartType.Cylinder, Vector3.new(0.10, 0.56, 0.56), cyanGlow, Enum.Material.Neon, 0.08, m, 0.15)
 	local ufoLight = Instance.new("PointLight")
-	ufoLight.Color = cyanGlow
-	ufoLight.Range = 16
-	ufoLight.Brightness = 2.4
-	ufoLight.Shadows = false
-	ufoLight.Parent = emitterCore
+	ufoLight.Color = cyanGlow ufoLight.Range = 16 ufoLight.Brightness = 2.4 ufoLight.Shadows = false ufoLight.Parent = emitterCore
 
 	local railMountBase = makeAuraPart("RailgunMountBase", Enum.PartType.Block, Vector3.new(0.32, 0.14, 0.42), hullDark, Enum.Material.Metal, 0, m, 0.65)
 	local railLeftBar = makeAuraPart("RailgunLeftBar", Enum.PartType.Block, Vector3.new(0.06, 0.08, 1.05), railBlue, Enum.Material.Neon, 0.05, m, 0.1)
@@ -641,58 +640,36 @@ local function buildDetailedUfoRig()
 
 	local railCoils = {}
 	for cIdx = 1, 4 do
-		local coil = makeAuraPart("RailgunCoil_" .. cIdx, Enum.PartType.Block, Vector3.new(0.16, 0.12, 0.06), hullSteel, Enum.Material.Metal, 0, m, 0.75)
-		table.insert(railCoils, { part = coil, idx = cIdx })
+		table.insert(railCoils, { part = makeAuraPart("RailgunCoil_" .. cIdx, Enum.PartType.Block, Vector3.new(0.16, 0.12, 0.06), hullSteel, Enum.Material.Metal, 0, m, 0.75), idx = cIdx })
 	end
-
 	local topGearTeeth = {}
 	for g = 1, 20 do
-		local ang = ((g - 1) / 20) * math.pi * 2
-		local tooth = makeAuraPart("UfoTopGearTooth_" .. g, Enum.PartType.Block, Vector3.new(0.24, 0.12, 0.18), hullSteel, Enum.Material.Metal, 0, m, 0.65)
-		table.insert(topGearTeeth, { part = tooth, ang = ang })
+		table.insert(topGearTeeth, { part = makeAuraPart("UfoTopGearTooth_" .. g, Enum.PartType.Block, Vector3.new(0.24, 0.12, 0.18), hullSteel, Enum.Material.Metal, 0, m, 0.65), ang = ((g - 1) / 20) * math.pi * 2 })
 	end
-
 	local topArcSegs = {}
 	for aIdx = 1, 10 do
-		local ang = ((aIdx - 1) / 10) * (math.pi * 0.85)
-		local seg = makeAuraPart("UfoTopArcSeg_" .. aIdx, Enum.PartType.Block, Vector3.new(0.10, 0.06, 0.22), arcGlow, Enum.Material.Neon, 0.05, m, 0)
-		table.insert(topArcSegs, { part = seg, ang = ang })
+		table.insert(topArcSegs, { part = makeAuraPart("UfoTopArcSeg_" .. aIdx, Enum.PartType.Block, Vector3.new(0.10, 0.06, 0.22), arcGlow, Enum.Material.Neon, 0.05, m, 0), ang = ((aIdx - 1) / 10) * (math.pi * 0.85) })
 	end
-
 	local wingFins = {}
 	for f = 1, 8 do
-		local ang = ((f - 1) / 8) * math.pi * 2
-		local fin = makeAuraPart("UfoFin_" .. f, Enum.PartType.Block, Vector3.new(0.45, 0.06, 0.26), hullSteel, Enum.Material.Metal, 0, m, 0.65)
-		table.insert(wingFins, { part = fin, ang = ang })
+		table.insert(wingFins, { part = makeAuraPart("UfoFin_" .. f, Enum.PartType.Block, Vector3.new(0.45, 0.06, 0.26), hullSteel, Enum.Material.Metal, 0, m, 0.65), ang = ((f - 1) / 8) * math.pi * 2 })
 	end
-
 	local windows = {}
 	for w = 1, 8 do
-		local ang = ((w - 1) / 8) * math.pi * 2
-		local win = makeAuraPart("UfoWin_" .. w, Enum.PartType.Ball, Vector3.new(0.12, 0.12, 0.12), Color3.fromRGB(190, 250, 255), Enum.Material.Neon, 0.05, m, 0)
-		table.insert(windows, { part = win, ang = ang })
+		table.insert(windows, { part = makeAuraPart("UfoWin_" .. w, Enum.PartType.Ball, Vector3.new(0.12, 0.12, 0.12), Color3.fromRGB(190, 250, 255), Enum.Material.Neon, 0.05, m, 0), ang = ((w - 1) / 8) * math.pi * 2 })
 	end
-
 	local rimNodes = {}
 	for i = 1, 24 do
-		local ang = (i / 24) * math.pi * 2
 		local col = (i % 4 == 0) and Color3.fromRGB(255, 90, 125) or ((i % 2 == 0) and Color3.fromRGB(185, 245, 255) or cyanGlow)
-		local node = makeAuraPart("UfoRimNode_" .. i, Enum.PartType.Ball, Vector3.new(0.13, 0.13, 0.13), col, Enum.Material.Neon, 0.05, m, 0)
-		table.insert(rimNodes, { part = node, ang = ang, idx = i })
+		table.insert(rimNodes, { part = makeAuraPart("UfoRimNode_" .. i, Enum.PartType.Ball, Vector3.new(0.13, 0.13, 0.13), col, Enum.Material.Neon, 0.05, m, 0), ang = (i / 24) * math.pi * 2, idx = i })
 	end
-
 	local legs = {}
 	for l = 1, 4 do
-		local ang = ((l - 1) / 4) * math.pi * 2 + math.pi / 4
-		local leg = makeAuraPart("UfoLeg_" .. l, Enum.PartType.Block, Vector3.new(0.06, 0.38, 0.06), hullDark, Enum.Material.Metal, 0, m, 0.6)
-		table.insert(legs, { part = leg, ang = ang })
+		table.insert(legs, { part = makeAuraPart("UfoLeg_" .. l, Enum.PartType.Block, Vector3.new(0.06, 0.38, 0.06), hullDark, Enum.Material.Metal, 0, m, 0.6), ang = ((l - 1) / 4) * math.pi * 2 + math.pi / 4 })
 	end
-
 	local beamSegs = {}
 	for b = 1, 32 do
-		local ang = (b / 32) * math.pi * 2
-		local seg = makeAuraPart("UfoBeamSeg_" .. b, Enum.PartType.Block, Vector3.new(0.06, 0.03, 0.18), beamCyan, Enum.Material.Neon, 0.30, m, 0)
-		table.insert(beamSegs, { part = seg, ang = ang })
+		table.insert(beamSegs, { part = makeAuraPart("UfoBeamSeg_" .. b, Enum.PartType.Block, Vector3.new(0.06, 0.03, 0.18), beamCyan, Enum.Material.Neon, 0.30, m, 0), ang = (b / 32) * math.pi * 2 })
 	end
 
 	local lastShotClock = 0
@@ -703,7 +680,6 @@ local function buildDetailedUfoRig()
 		if not localPlayer or not localPlayer.Character then return end
 		local head = localPlayer.Character:FindFirstChild("Head") or localPlayer.Character:FindFirstChild("HumanoidRootPart")
 		if not head then return end
-
 		local t = os.clock()
 		if (t - lastShotClock) < 0.14 or #railgunBolts >= 24 then return end
 		lastShotClock = t
@@ -721,26 +697,22 @@ local function buildDetailedUfoRig()
 				or (headPivot * CFrame.new(0, hOff, 0)))
 
 		local ufoCF = anchorCF * CFrame.Angles(math.rad(math.sin(t * 2.1) * 3.5), math.rad((t * (34 + ufoState.speed * 13)) % 360), math.rad(math.cos(t * 1.9) * 3.5))
-		local gunPivot = ufoCF * CFrame.new(0, 0.62 * sc, 0)
+		local gunWorldPos = (ufoCF * CFrame.new(0, 0.62 * sc, 0)).Position
+		local camRotCF = CFrame.fromOrientation(flyCamPitch, flyCamYaw, 0)
+		local scopeAimPos = (ufoFlyActive and typeof(getScopeWorldTarget) == "function") and getScopeWorldTarget() or nil
+		local gunPivot = CFrame.lookAt(gunWorldPos, scopeAimPos or (gunWorldPos + camRotCF.LookVector * 80))
 		local muzzlePos = (gunPivot * CFrame.new(0, 0.06 * sc, -1.05 * sc)).Position
 
-		local cam = Workspace.CurrentCamera
-		local shootDir
-		if typeof(targetWorldPos) == "Vector3" and (targetWorldPos - muzzlePos).Magnitude > 0.25 then
-			shootDir = (targetWorldPos - muzzlePos).Unit
-		elseif ufoFlyActive and cam then
-			local aimPt = cam.CFrame.Position + cam.CFrame.LookVector * 120
-			shootDir = (aimPt - muzzlePos).Unit
-		else
-			shootDir = gunPivot.LookVector.Unit
-		end
+		local resolvedTarget = targetWorldPos or scopeAimPos
+		local shootDir = (typeof(resolvedTarget) == "Vector3" and (resolvedTarget - muzzlePos).Magnitude > 0.25)
+			and (resolvedTarget - muzzlePos).Unit or gunPivot.LookVector.Unit
 
 		local parentModel = (ufoModel and ufoModel.Parent) and ufoModel or Workspace
-		local boltPart = makeAuraPart("RailgunBlueAmmo", Enum.PartType.Block, Vector3.new(0.13 * sc, 0.13 * sc, 0.92 * sc), railBrightBlue, Enum.Material.Neon, 0.05, parentModel, 0)
+		local boltPart = makeAuraPart("RailgunBlueAmmo", Enum.PartType.Block, Vector3.new(0.24 * sc, 0.24 * sc, 1.65 * sc), railBrightBlue, Enum.Material.Neon, 0, parentModel, 0)
 		boltPart.CFrame = CFrame.lookAt(muzzlePos, muzzlePos + shootDir)
-		table.insert(railgunBolts, { part = boltPart, pos = muzzlePos, dir = shootDir, life = 0, maxLife = 1.25, sc = sc })
+		table.insert(railgunBolts, { part = boltPart, pos = muzzlePos, dir = shootDir, life = 0, maxLife = 1.6, sc = sc })
 	end
-
+-- ===== AURA HUB V8 (PART 8/12) =====
 	ufoConn = RunService.RenderStepped:Connect(function(dt)
 		if antiLagEnabled or not ufoState.enabled or not localPlayer or not localPlayer.Character then destroyUfoRig() return end
 		local head = localPlayer.Character:FindFirstChild("Head") or localPlayer.Character:FindFirstChild("HumanoidRootPart")
@@ -750,132 +722,80 @@ local function buildDetailedUfoRig()
 		local sc = math.clamp(1.55 + (ufoState.size - 2) * 0.12, 1.35, 2.65)
 		local hOff = 1.65 + (ufoState.height - 2) * 0.14 + math.sin(t * 2.8) * 0.06
 		local spinAng = t * (34 + ufoState.speed * 13)
-
 		local headPivot = (head.Name == "Head") and head.CFrame or (head.CFrame * CFrame.new(0, 2.4, 0))
-		local root = localPlayer.Character:FindFirstChild("HumanoidRootPart")
 		local hum = localPlayer.Character:FindFirstChildOfClass("Humanoid")
+		local camRotCF = CFrame.fromOrientation(flyCamPitch, flyCamYaw, 0)
 
 		local anchorCF
 		if ufoFlyActive then
 			local cam = Workspace.CurrentCamera
 			if not flyWorldPos then
-				flyWorldPos = headPivot.Position + Vector3.new(0, hOff, 0)
+				flyWorldPos = headPivot.Position + Vector3.new(0, hOff + 1.5, 0)
 			end
-			local moveDir = Vector3.zero
-			if hum and hum.MoveDirection.Magnitude > 0.05 then
-				moveDir = hum.MoveDirection.Unit
-			end
-			if cam and moveDir.Magnitude > 0 then
-				local lookFlat = Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z)
+			local moveDir = (hum and hum.MoveDirection.Magnitude > 0.05) and hum.MoveDirection.Unit or Vector3.zero
+			if moveDir.Magnitude > 0 then
+				local lookFlat = Vector3.new(camRotCF.LookVector.X, 0, camRotCF.LookVector.Z)
 				if lookFlat.Magnitude > 0.001 then
 					lookFlat = lookFlat.Unit
-					local rightFlat = Vector3.new(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z).Unit
-					local forwardAmt = moveDir:Dot(lookFlat)
-					local rightAmt = moveDir:Dot(rightFlat)
-					local verticalAmt = forwardAmt * cam.CFrame.LookVector.Y * 0.85
-					local flyDir = (lookFlat * forwardAmt + rightFlat * rightAmt + Vector3.new(0, verticalAmt, 0))
-					if flyDir.Magnitude > 0.001 then
-						flyDir = flyDir.Unit
-					end
-					local flySpeed = 28 + ufoState.speed * 5.5
-					flyWorldPos += flyDir * (flySpeed * (dt or 0.016))
+					local rightFlat = Vector3.new(camRotCF.RightVector.X, 0, camRotCF.RightVector.Z).Unit
+					local fAmt, rAmt = moveDir:Dot(lookFlat), moveDir:Dot(rightFlat)
+					local flyDir = (lookFlat * fAmt + rightFlat * rAmt + Vector3.new(0, fAmt * camRotCF.LookVector.Y * 0.95, 0))
+					if flyDir.Magnitude > 0.001 then flyDir = flyDir.Unit end
+					flyWorldPos += flyDir * ((28 + ufoState.speed * 5.5) * (dt or 0.016))
 				end
 			end
 			anchorCF = CFrame.new(flyWorldPos)
-			if root then
-				root.AssemblyLinearVelocity = Vector3.zero
-				root.AssemblyAngularVelocity = Vector3.zero
-				root.CFrame = CFrame.new(flyWorldPos + Vector3.new(0, -hOff * 0.65, 0))
-			end
 			if cam then
 				cam.CameraType = Enum.CameraType.Scriptable
-				local camBack = cam.CFrame.LookVector
-				local camPos = flyWorldPos - camBack * (11.5 * math.clamp(sc * 0.78, 0.9, 1.8)) + Vector3.new(0, 2.4, 0)
-				cam.CFrame = CFrame.lookAt(camPos, flyWorldPos + camBack * 6)
+				local focus = flyWorldPos + Vector3.new(0, 0.8, 0)
+				local cPos = focus - camRotCF.LookVector * (11.5 * math.clamp(sc * 0.72, 0.9, 1.7)) + Vector3.new(0, 1.4, 0)
+				cam.CFrame = CFrame.lookAt(cPos, focus + camRotCF.LookVector * 8)
 			end
 		elseif ufoState.spinAroundHead then
-			local orbitAng = t * (1.8 + ufoState.speed * 0.35)
-			local orbitRad = (2.15 + (ufoState.size - 2) * 0.08) * math.clamp(sc * 0.72, 0.95, 1.85)
-			local orbitOffset = Vector3.new(math.cos(orbitAng) * orbitRad, hOff * 0.72, math.sin(orbitAng) * orbitRad)
-			anchorCF = CFrame.new(headPivot.Position + orbitOffset)
+			local oAng = t * (1.8 + ufoState.speed * 0.35)
+			local oRad = (2.15 + (ufoState.size - 2) * 0.08) * math.clamp(sc * 0.72, 0.95, 1.85)
+			anchorCF = CFrame.new(headPivot.Position + Vector3.new(math.cos(oAng) * oRad, hOff * 0.72, math.sin(oAng) * oRad))
 		else
 			anchorCF = headPivot * CFrame.new(0, hOff, 0)
 		end
 
 		local ufoCF = anchorCF * CFrame.Angles(math.rad(math.sin(t * 2.1) * 3.5), math.rad(spinAng % 360), math.rad(math.cos(t * 1.9) * 3.5))
-		local discRot = ufoCF * CFrame.Angles(0, 0, math.rad(90))
-
-		saucerMidDisc.Size = Vector3.new(0.18 * sc, 2.75 * sc, 2.75 * sc)
-		saucerMidDisc.CFrame = discRot
-
-		saucerTopPlate.Size = Vector3.new(0.12 * sc, 2.05 * sc, 2.05 * sc)
-		saucerTopPlate.CFrame = ufoCF * CFrame.new(0, 0.12 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
-
-		saucerBotPlate.Size = Vector3.new(0.14 * sc, 1.65 * sc, 1.65 * sc)
-		saucerBotPlate.CFrame = ufoCF * CFrame.new(0, -0.12 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
-
-		topDarkRing.Size = Vector3.new(0.14 * sc, 1.45 * sc, 1.45 * sc)
-		topDarkRing.CFrame = ufoCF * CFrame.new(0, 0.22 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
-
-		topCyanDome.Size = Vector3.new(0.68 * sc, 0.42 * sc, 0.68 * sc)
-		topCyanDome.CFrame = ufoCF * CFrame.new(0, 0.34 * sc, 0)
-
-		canopyGlass.Size = Vector3.new(0.96 * sc, 0.46 * sc, 0.96 * sc)
-		canopyGlass.CFrame = ufoCF * CFrame.new(0, 0.28 * sc, 0)
-
-		canopyCollar.Size = Vector3.new(0.08 * sc, 1.04 * sc, 1.04 * sc)
-		canopyCollar.CFrame = ufoCF * CFrame.new(0, 0.18 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
-
-		emitterCore.Size = Vector3.new(0.10 * sc, 0.56 * sc, 0.56 * sc)
-		emitterCore.CFrame = ufoCF * CFrame.new(0, -0.20 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
+		saucerMidDisc.Size = Vector3.new(0.18 * sc, 2.75 * sc, 2.75 * sc) saucerMidDisc.CFrame = ufoCF * CFrame.Angles(0, 0, math.rad(90))
+		saucerTopPlate.Size = Vector3.new(0.12 * sc, 2.05 * sc, 2.05 * sc) saucerTopPlate.CFrame = ufoCF * CFrame.new(0, 0.12 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
+		saucerBotPlate.Size = Vector3.new(0.14 * sc, 1.65 * sc, 1.65 * sc) saucerBotPlate.CFrame = ufoCF * CFrame.new(0, -0.12 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
+		topDarkRing.Size = Vector3.new(0.14 * sc, 1.45 * sc, 1.45 * sc) topDarkRing.CFrame = ufoCF * CFrame.new(0, 0.22 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
+		topCyanDome.Size = Vector3.new(0.68 * sc, 0.42 * sc, 0.68 * sc) topCyanDome.CFrame = ufoCF * CFrame.new(0, 0.34 * sc, 0)
+		canopyGlass.Size = Vector3.new(0.96 * sc, 0.46 * sc, 0.96 * sc) canopyGlass.CFrame = ufoCF * CFrame.new(0, 0.28 * sc, 0)
+		canopyCollar.Size = Vector3.new(0.08 * sc, 1.04 * sc, 1.04 * sc) canopyCollar.CFrame = ufoCF * CFrame.new(0, 0.18 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
+		emitterCore.Size = Vector3.new(0.10 * sc, 0.56 * sc, 0.56 * sc) emitterCore.CFrame = ufoCF * CFrame.new(0, -0.20 * sc, 0) * CFrame.Angles(0, 0, math.rad(90))
 
 		local rgOn = (ufoState.railgunEnabled == true)
-		railMountBase.Transparency = rgOn and 0 or 1
-		railLeftBar.Transparency = rgOn and 0.05 or 1
-		railRightBar.Transparency = rgOn and 0.05 or 1
-		railCoreRod.Transparency = rgOn and 0.15 or 1
-		railMuzzleGlow.Transparency = rgOn and 0.10 or 1
+		railMountBase.Transparency = rgOn and 0 or 1 railLeftBar.Transparency = rgOn and 0.05 or 1 railRightBar.Transparency = rgOn and 0.05 or 1 railCoreRod.Transparency = rgOn and 0.15 or 1 railMuzzleGlow.Transparency = rgOn and 0.10 or 1
+		local gunWorldPos = (ufoCF * CFrame.new(0, 0.62 * sc, 0)).Position
+		local scopeAimPos = (ufoFlyActive and typeof(getScopeWorldTarget) == "function") and getScopeWorldTarget() or nil
+		local gunPivot = CFrame.lookAt(gunWorldPos, scopeAimPos or (gunWorldPos + camRotCF.LookVector * 80))
 
-		local gunPivot = ufoCF * CFrame.new(0, 0.62 * sc, 0)
 		if rgOn then
-			railMountBase.Size = Vector3.new(0.32 * sc, 0.14 * sc, 0.42 * sc)
-			railMountBase.CFrame = gunPivot * CFrame.new(0, 0, 0.12 * sc)
-
-			railLeftBar.Size = Vector3.new(0.06 * sc, 0.08 * sc, 1.05 * sc)
-			railLeftBar.CFrame = gunPivot * CFrame.new(-0.11 * sc, 0.06 * sc, -0.35 * sc)
-
-			railRightBar.Size = Vector3.new(0.06 * sc, 0.08 * sc, 1.05 * sc)
-			railRightBar.CFrame = gunPivot * CFrame.new(0.11 * sc, 0.06 * sc, -0.35 * sc)
-
-			railCoreRod.Size = Vector3.new(0.04 * sc, 0.04 * sc, 0.95 * sc)
-			railCoreRod.CFrame = gunPivot * CFrame.new(0, 0.06 * sc, -0.35 * sc)
-
-			local muzzlePulse = 0.8 + 0.35 * math.sin(t * 18)
-			railMuzzleGlow.Size = Vector3.new(0.16 * sc * muzzlePulse, 0.16 * sc * muzzlePulse, 0.16 * sc * muzzlePulse)
-			railMuzzleGlow.CFrame = gunPivot * CFrame.new(0, 0.06 * sc, -0.92 * sc)
-
+			railMountBase.Size = Vector3.new(0.32 * sc, 0.14 * sc, 0.42 * sc) railMountBase.CFrame = gunPivot * CFrame.new(0, 0, 0.12 * sc)
+			railLeftBar.Size = Vector3.new(0.06 * sc, 0.08 * sc, 1.05 * sc) railLeftBar.CFrame = gunPivot * CFrame.new(-0.11 * sc, 0.06 * sc, -0.35 * sc)
+			railRightBar.Size = Vector3.new(0.06 * sc, 0.08 * sc, 1.05 * sc) railRightBar.CFrame = gunPivot * CFrame.new(0.11 * sc, 0.06 * sc, -0.35 * sc)
+			railCoreRod.Size = Vector3.new(0.04 * sc, 0.04 * sc, 0.95 * sc) railCoreRod.CFrame = gunPivot * CFrame.new(0, 0.06 * sc, -0.35 * sc)
+			local mp = 0.8 + 0.35 * math.sin(t * 18)
+			railMuzzleGlow.Size = Vector3.new(0.16 * sc * mp, 0.16 * sc * mp, 0.16 * sc * mp) railMuzzleGlow.CFrame = gunPivot * CFrame.new(0, 0.06 * sc, -0.92 * sc)
 			for _, cItem in ipairs(railCoils) do
-				cItem.part.Transparency = 0
-				cItem.part.Size = Vector3.new(0.16 * sc, 0.12 * sc, 0.06 * sc)
+				cItem.part.Transparency = 0 cItem.part.Size = Vector3.new(0.16 * sc, 0.12 * sc, 0.06 * sc)
 				cItem.part.CFrame = gunPivot * CFrame.new(0, 0.06 * sc, (-0.10 - (cItem.idx - 1) * 0.22) * sc)
 			end
-
-			if ufoState.autoShoot and (t - lastShotClock) >= 0.26 then
-				triggerRailgunShot(aimOverridePos)
-			end
+			if ufoState.autoShoot and (t - lastShotClock) >= 0.26 then triggerRailgunShot(scopeAimPos or aimOverridePos) end
 		else
-			for _, cItem in ipairs(railCoils) do
-				cItem.part.Transparency = 1
-			end
+			for _, cItem in ipairs(railCoils) do cItem.part.Transparency = 1 end
 		end
 
 		local stepDt = math.clamp(dt or 0.016, 0.005, 0.05)
 		for i = #railgunBolts, 1, -1 do
-			local b = railgunBolts[i]
-			b.life += stepDt
+			local b = railgunBolts[i] b.life += stepDt
 			if b.life >= b.maxLife or not b.part or not b.part.Parent then
-				if b.part then pcall(function() b.part:Destroy() end) end
-				table.remove(railgunBolts, i)
+				if b.part then pcall(function() b.part:Destroy() end) end table.remove(railgunBolts, i)
 			else
 				b.pos += b.dir * (58 * stepDt)
 				b.part.Color = (i % 2 == 0) and railBrightBlue or railBlue
@@ -884,290 +804,128 @@ local function buildDetailedUfoRig()
 			end
 		end
 
-		for _, gt in ipairs(topGearTeeth) do
-			local gp = Vector3.new(math.cos(gt.ang) * (0.82 * sc), 0.24 * sc, math.sin(gt.ang) * (0.82 * sc))
-			gt.part.Size = Vector3.new(0.24 * sc, 0.11 * sc, 0.18 * sc)
-			gt.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(gp)) * CFrame.Angles(0, -gt.ang, 0)
-		end
-
+		for _, gt in ipairs(topGearTeeth) do gt.part.Size = Vector3.new(0.24 * sc, 0.11 * sc, 0.18 * sc) gt.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(Vector3.new(math.cos(gt.ang) * (0.82 * sc), 0.24 * sc, math.sin(gt.ang) * (0.82 * sc)))) * CFrame.Angles(0, -gt.ang, 0) end
 		local arcSpin = t * 2.2
 		for _, asg in ipairs(topArcSegs) do
-			local a1 = asg.ang + arcSpin
-			local a2 = a1 + 0.24
-			local p1 = ufoCF:PointToWorldSpace(Vector3.new(math.cos(a1) * (0.56 * sc), 0.30 * sc, math.sin(a1) * (0.56 * sc)))
-			local p2 = ufoCF:PointToWorldSpace(Vector3.new(math.cos(a2) * (0.56 * sc), 0.30 * sc, math.sin(a2) * (0.56 * sc)))
-			asg.part.Size = Vector3.new(0.10 * sc, 0.06 * sc, math.max(0.12, (p2 - p1).Magnitude * 1.15))
-			asg.part.CFrame = CFrame.lookAt((p1 + p2) * 0.5, p2)
+			local a1, a2 = asg.ang + arcSpin, asg.ang + arcSpin + 0.24
+			local p1, p2 = ufoCF:PointToWorldSpace(Vector3.new(math.cos(a1) * (0.56 * sc), 0.30 * sc, math.sin(a1) * (0.56 * sc))), ufoCF:PointToWorldSpace(Vector3.new(math.cos(a2) * (0.56 * sc), 0.30 * sc, math.sin(a2) * (0.56 * sc)))
+			asg.part.Size = Vector3.new(0.10 * sc, 0.06 * sc, math.max(0.12, (p2 - p1).Magnitude * 1.15)) asg.part.CFrame = CFrame.lookAt((p1 + p2) * 0.5, p2)
 		end
-
-		for _, wf in ipairs(wingFins) do
-			local fp = Vector3.new(math.cos(wf.ang) * (1.42 * sc), 0.02 * sc, math.sin(wf.ang) * (1.42 * sc))
-			wf.part.Size = Vector3.new(0.45 * sc, 0.06 * sc, 0.26 * sc)
-			wf.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(fp)) * CFrame.Angles(0, -wf.ang, math.rad(-10))
-		end
-
-		for _, wn in ipairs(windows) do
-			local wp = Vector3.new(math.cos(wn.ang) * (0.50 * sc), 0.28 * sc, math.sin(wn.ang) * (0.50 * sc))
-			wn.part.Size = Vector3.new(0.12 * sc, 0.12 * sc, 0.12 * sc)
-			wn.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(wp))
-		end
-
-		local rimRad = 1.38 * sc
-		for _, rn in ipairs(rimNodes) do
-			local pulse = 0.80 + 0.25 * math.sin(t * 8 + rn.idx)
-			local rp = Vector3.new(math.cos(rn.ang) * rimRad, 0.02 * sc, math.sin(rn.ang) * rimRad)
-			rn.part.Size = Vector3.new(0.13 * sc * pulse, 0.13 * sc * pulse, 0.13 * sc * pulse)
-			rn.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(rp))
-		end
-
-		for _, lg in ipairs(legs) do
-			local lp = Vector3.new(math.cos(lg.ang) * (0.78 * sc), -0.32 * sc, math.sin(lg.ang) * (0.78 * sc))
-			lg.part.Size = Vector3.new(0.06 * sc, 0.36 * sc, 0.06 * sc)
-			lg.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(lp)) * CFrame.Angles(0, -lg.ang, math.rad(22))
-		end
-
-		local beamWave = (t * 1.4) % 1
-		local beamRad = (0.36 + beamWave * 0.72) * sc
-		local beamDrop = (-0.28 - beamWave * 0.85) * sc
+		for _, wf in ipairs(wingFins) do wf.part.Size = Vector3.new(0.45 * sc, 0.06 * sc, 0.26 * sc) wf.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(Vector3.new(math.cos(wf.ang) * (1.42 * sc), 0.02 * sc, math.sin(wf.ang) * (1.42 * sc)))) * CFrame.Angles(0, -wf.ang, math.rad(-10)) end
+		for _, wn in ipairs(windows) do wn.part.Size = Vector3.new(0.12 * sc, 0.12 * sc, 0.12 * sc) wn.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(Vector3.new(math.cos(wn.ang) * (0.50 * sc), 0.28 * sc, math.sin(wn.ang) * (0.50 * sc)))) end
+		for _, rn in ipairs(rimNodes) do local p = 0.80 + 0.25 * math.sin(t * 8 + rn.idx) rn.part.Size = Vector3.new(0.13 * sc * p, 0.13 * sc * p, 0.13 * sc * p) rn.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(Vector3.new(math.cos(rn.ang) * (1.38 * sc), 0.02 * sc, math.sin(rn.ang) * (1.38 * sc)))) end
+		for _, lg in ipairs(legs) do lg.part.Size = Vector3.new(0.06 * sc, 0.36 * sc, 0.06 * sc) lg.part.CFrame = CFrame.new(ufoCF:PointToWorldSpace(Vector3.new(math.cos(lg.ang) * (0.78 * sc), -0.32 * sc, math.sin(lg.ang) * (0.78 * sc)))) * CFrame.Angles(0, -lg.ang, math.rad(22)) end
+		local bw = (t * 1.4) % 1
 		for _, bs in ipairs(beamSegs) do
-			local bp1 = ufoCF:PointToWorldSpace(Vector3.new(math.cos(bs.ang) * beamRad, beamDrop, math.sin(bs.ang) * beamRad))
-			local bp2 = ufoCF:PointToWorldSpace(Vector3.new(math.cos(bs.ang + 0.196) * beamRad, beamDrop, math.sin(bs.ang + 0.196) * beamRad))
-			bs.part.Size = Vector3.new(0.06 * sc, 0.03 * sc, 0.18 * sc)
-			bs.part.Transparency = math.clamp(0.20 + beamWave * 0.65, 0.15, 0.9)
-			bs.part.CFrame = CFrame.lookAt(bp1, bp2)
+			local p1, p2 = ufoCF:PointToWorldSpace(Vector3.new(math.cos(bs.ang) * ((0.36 + bw * 0.72) * sc), (-0.28 - bw * 0.85) * sc, math.sin(bs.ang) * ((0.36 + bw * 0.72) * sc))), ufoCF:PointToWorldSpace(Vector3.new(math.cos(bs.ang + 0.196) * ((0.36 + bw * 0.72) * sc), (-0.28 - bw * 0.85) * sc, math.sin(bs.ang + 0.196) * ((0.36 + bw * 0.72) * sc)))
+			bs.part.Size = Vector3.new(0.06 * sc, 0.03 * sc, 0.18 * sc) bs.part.Transparency = math.clamp(0.20 + bw * 0.65, 0.15, 0.9) bs.part.CFrame = CFrame.lookAt(p1, p2)
 		end
 	end)
 end
 
-local function setAuraEnabled(en)
-	auraState.enabled = not not en
-	if auraState.enabled and not antiLagEnabled then buildPulsarRig() else destroyAuraRig() end
-end
-
-local function setCrownEnabled(en)
-	auraState.crownEnabled = not not en
-	if auraState.crownEnabled and not antiLagEnabled then buildCrownRig() else destroyCrownRig() end
-end
-
-local function setUfoEnabled(en)
-	ufoState.enabled = not not en
-	if not ufoState.enabled then
-		stopUfoFly()
-	end
-	if ufoState.enabled and not antiLagEnabled then buildDetailedUfoRig() else destroyUfoRig() end
-end
+local function setAuraEnabled(en) auraState.enabled = not not en if auraState.enabled and not antiLagEnabled then buildPulsarRig() else destroyAuraRig() end end
+local function setCrownEnabled(en) auraState.crownEnabled = not not en if auraState.crownEnabled and not antiLagEnabled then buildCrownRig() else destroyCrownRig() end end
+local function setUfoEnabled(en) ufoState.enabled = not not en if not ufoState.enabled then stopUfoFly() end if ufoState.enabled and not antiLagEnabled then buildDetailedUfoRig() else destroyUfoRig() end end
 
 localPlayer.CharacterAdded:Connect(function()
-	stopUfoFly()
-	task.wait(0.35)
+	stopUfoFly() task.wait(0.35)
 	if auraState.enabled and not antiLagEnabled then buildPulsarRig() end
 	if auraState.crownEnabled and not antiLagEnabled then buildCrownRig() end
 	if ufoState.enabled and not antiLagEnabled then buildDetailedUfoRig() end
 end)
-setAuraEnabled(auraState.enabled)
-setCrownEnabled(auraState.crownEnabled)
-setUfoEnabled(ufoState.enabled)
--- ===== AURA HUB V8 (PART 7/10) =====
+setAuraEnabled(auraState.enabled) setCrownEnabled(auraState.crownEnabled) setUfoEnabled(ufoState.enabled)
+-- ===== AURA HUB V8 (PART 9/12) =====
 local loadGui = make("ScreenGui", { Name = "AuraHubLoading", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000002, Enabled = true }, parentGui)
 local loadRoot = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(6, 2, 4), BorderSizePixel = 0, Visible = true, ZIndex = 1 }, loadGui)
-make("UIGradient", {
-	Rotation = 28,
-	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(4, 1, 3)),
-		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(28, 4, 10)),
-		ColorSequenceKeypoint.new(0.82, Color3.fromRGB(78, 8, 18)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(132, 14, 28)),
-	})
-}, loadRoot)
-
-local techFrame = make("Frame", { Size = UDim2.new(1, -28, 1, -28), Position = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ZIndex = 2 }, loadRoot)
-round(techFrame, 16) stroke(techFrame, RED_GLOW, 1.8, 0.28)
-
-local loadOrbitRing1 = make("Frame", { Size = UDim2.fromOffset(350, 350), Position = UDim2.new(0.78, -175, 0.48, -175), BackgroundTransparency = 1, ZIndex = 1 }, loadRoot)
-round(loadOrbitRing1, 999) stroke(loadOrbitRing1, RED_GLOW, 1.4, 0.52)
-local loadOrbitRing2 = make("Frame", { Size = UDim2.fromOffset(275, 275), Position = UDim2.new(0.78, -137.5, 0.48, -137.5), BackgroundTransparency = 1, ZIndex = 1 }, loadRoot)
-round(loadOrbitRing2, 999) stroke(loadOrbitRing2, RED_ACCENT, 1.2, 0.44)
-local loadOrbitRing3 = make("Frame", { Size = UDim2.fromOffset(205, 205), Position = UDim2.new(0.78, -102.5, 0.48, -102.5), BackgroundTransparency = 1, ZIndex = 1 }, loadRoot)
-round(loadOrbitRing3, 999) stroke(loadOrbitRing3, Color3.fromRGB(255, 155, 168), 1.1, 0.55)
+make("UIGradient", { Rotation = 28, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(4, 1, 3)), ColorSequenceKeypoint.new(0.45, Color3.fromRGB(28, 4, 10)), ColorSequenceKeypoint.new(0.82, Color3.fromRGB(78, 8, 18)), ColorSequenceKeypoint.new(1, Color3.fromRGB(132, 14, 28)) }) }, loadRoot)
+local techFrame = make("Frame", { Size = UDim2.new(1, -28, 1, -28), Position = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, ZIndex = 2 }, loadRoot) round(techFrame, 16) stroke(techFrame, RED_GLOW, 1.8, 0.28)
+local loadOrbitRing1 = make("Frame", { Size = UDim2.fromOffset(350, 350), Position = UDim2.new(0.78, -175, 0.48, -175), BackgroundTransparency = 1, ZIndex = 1 }, loadRoot) round(loadOrbitRing1, 999) stroke(loadOrbitRing1, RED_GLOW, 1.4, 0.52)
+local loadOrbitRing2 = make("Frame", { Size = UDim2.fromOffset(275, 275), Position = UDim2.new(0.78, -137.5, 0.48, -137.5), BackgroundTransparency = 1, ZIndex = 1 }, loadRoot) round(loadOrbitRing2, 999) stroke(loadOrbitRing2, RED_ACCENT, 1.2, 0.44)
+local loadOrbitRing3 = make("Frame", { Size = UDim2.fromOffset(205, 205), Position = UDim2.new(0.78, -102.5, 0.48, -102.5), BackgroundTransparency = 1, ZIndex = 1 }, loadRoot) round(loadOrbitRing3, 999) stroke(loadOrbitRing3, Color3.fromRGB(255, 155, 168), 1.1, 0.55)
 
 local reactorTicks = {}
 for tIdx = 1, 16 do
 	local ang = math.rad((tIdx - 1) * (360 / 16))
-	local rDist = 168
-	local tick = make("Frame", { Size = UDim2.fromOffset(5, 12), Position = UDim2.new(0.78, math.cos(ang) * rDist - 2.5, 0.48, math.sin(ang) * rDist - 6), Rotation = math.deg(ang) + 90, BackgroundColor3 = (tIdx % 2 == 0) and RED_GLOW or Color3.fromRGB(255, 185, 195), BorderSizePixel = 0, ZIndex = 2 }, loadRoot)
-	round(tick, 3)
-	table.insert(reactorTicks, { frame = tick, ang = ang, idx = tIdx })
+	local tick = make("Frame", { Size = UDim2.fromOffset(5, 12), Position = UDim2.new(0.78, math.cos(ang) * 168 - 2.5, 0.48, math.sin(ang) * 168 - 6), Rotation = math.deg(ang) + 90, BackgroundColor3 = (tIdx % 2 == 0) and RED_GLOW or Color3.fromRGB(255, 185, 195), BorderSizePixel = 0, ZIndex = 2 }, loadRoot)
+	round(tick, 3) table.insert(reactorTicks, { frame = tick, ang = ang, idx = tIdx })
 end
-
 local sparks = {}
 for spIdx = 1, 20 do
 	local sp = make("Frame", { Size = UDim2.fromOffset(4, 4), Position = UDim2.fromScale(math.random(5, 95) / 100, math.random(10, 90) / 100), BackgroundColor3 = (spIdx % 3 == 0) and Color3.fromRGB(255, 230, 235) or RED_GLOW, BorderSizePixel = 0, ZIndex = 2 }, loadRoot)
-	round(sp, 999)
-	table.insert(sparks, { frame = sp, x = math.random(5, 95) / 100, y = math.random(10, 90) / 100, spd = 0.35 + (spIdx % 5) * 0.14, phase = spIdx * 0.7 })
+	round(sp, 999) table.insert(sparks, { frame = sp, x = math.random(5, 95) / 100, y = math.random(10, 90) / 100, spd = 0.35 + (spIdx % 5) * 0.14, phase = spIdx * 0.7 })
 end
 
 local pctLbl, loadFill, loadEqBars, statusSubLbl
 do
 	local leftCol = make("Frame", { Size = UDim2.fromScale(0.55, 0.84), Position = UDim2.fromScale(0.04, 0.08), BackgroundTransparency = 1, ZIndex = 3 }, loadRoot)
-	local function makeLoadLbl(size, pos, text, font, color, minS, maxS)
-		local l = make("TextLabel", { Size = size, Position = pos, BackgroundTransparency = 1, Text = text, TextXAlignment = Enum.TextXAlignment.Left, Font = font, TextScaled = true, TextColor3 = color, ZIndex = 4 }, leftCol)
-		addTextConstraint(l, minS, maxS) return l
-	end
-	makeLoadLbl(UDim2.fromScale(0.96, 0.055), UDim2.fromScale(0, 0.01), "● " .. LOAD_TAG .. "  |  5-RING PULSAR + ROYAL CROWN + UFO", Enum.Font.GothamBold, RED_GLOW, 10, 16)
-	makeLoadLbl(UDim2.fromScale(0.92, 0.095), UDim2.fromScale(0, 0.075), TOP_TITLE, Enum.Font.GothamBlack, RED_ACCENT, 15, 30)
-	makeLoadLbl(UDim2.fromScale(0.92, 0.085), UDim2.fromScale(0, 0.175), SUB_TITLE, Enum.Font.GothamBlack, RED_GLOW, 13, 26)
-	makeLoadLbl(UDim2.fromScale(1, 0.22), UDim2.fromScale(0, 0.27), MAIN_TITLE, Enum.Font.GothamBlack, Color3.fromRGB(250, 244, 247), 28, 78)
-	makeLoadLbl(UDim2.fromScale(0.96, 0.055), UDim2.fromScale(0, 0.515), WELCOME_TEXT, Enum.Font.GothamMedium, Color3.fromRGB(250, 244, 247), 11, 20)
-	statusSubLbl = makeLoadLbl(UDim2.fromScale(0.96, 0.045), UDim2.fromScale(0, 0.568), "INITIALIZING GENJUTSU LINK...", Enum.Font.GothamBold, Color3.fromRGB(205, 175, 188), 9, 14)
-	pctLbl = make("TextLabel", { Size = UDim2.fromScale(0.96, 0.055), Position = UDim2.fromScale(0, 0.618), BackgroundTransparency = 1, Text = ">>>>>>>>>>0<<<<<<<<<<", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = RED_GLOW, ZIndex = 4 }, leftCol)
-	addTextConstraint(pctLbl, 11, 18)
-	local barBg = make("Frame", { Size = UDim2.fromScale(0.96, 0.028), Position = UDim2.fromScale(0, 0.685), BackgroundColor3 = Color3.fromRGB(34, 7, 13), BorderSizePixel = 0, ZIndex = 4 }, leftCol)
-	round(barBg, 999) stroke(barBg, RED_GLOW, 1.2, 0.18)
-	loadFill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = RED_GLOW, BorderSizePixel = 0, ZIndex = 5 }, barBg)
-	round(loadFill, 999)
+	local function mkLbl(sz, pos, txt, fnt, col, mn, mx) local l = make("TextLabel", { Size = sz, Position = pos, BackgroundTransparency = 1, Text = txt, TextXAlignment = Enum.TextXAlignment.Left, Font = fnt, TextScaled = true, TextColor3 = col, ZIndex = 4 }, leftCol) addTextConstraint(l, mn, mx) return l end
+	mkLbl(UDim2.fromScale(0.96, 0.055), UDim2.fromScale(0, 0.01), "● " .. LOAD_TAG .. "  |  5-RING PULSAR + ROYAL CROWN + UFO", Enum.Font.GothamBold, RED_GLOW, 10, 16)
+	mkLbl(UDim2.fromScale(0.92, 0.095), UDim2.fromScale(0, 0.075), TOP_TITLE, Enum.Font.GothamBlack, RED_ACCENT, 15, 30)
+	mkLbl(UDim2.fromScale(0.92, 0.085), UDim2.fromScale(0, 0.175), SUB_TITLE, Enum.Font.GothamBlack, RED_GLOW, 13, 26)
+	mkLbl(UDim2.fromScale(1, 0.22), UDim2.fromScale(0, 0.27), MAIN_TITLE, Enum.Font.GothamBlack, Color3.fromRGB(250, 244, 247), 28, 78)
+	mkLbl(UDim2.fromScale(0.96, 0.055), UDim2.fromScale(0, 0.515), WELCOME_TEXT, Enum.Font.GothamMedium, Color3.fromRGB(250, 244, 247), 11, 20)
+	statusSubLbl = mkLbl(UDim2.fromScale(0.96, 0.045), UDim2.fromScale(0, 0.568), "INITIALIZING GENJUTSU LINK...", Enum.Font.GothamBold, Color3.fromRGB(205, 175, 188), 9, 14)
+	pctLbl = make("TextLabel", { Size = UDim2.fromScale(0.96, 0.055), Position = UDim2.fromScale(0, 0.618), BackgroundTransparency = 1, Text = ">>>>>>>>>>0<<<<<<<<<<", Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = RED_GLOW, ZIndex = 4 }, leftCol) addTextConstraint(pctLbl, 11, 18)
+	local barBg = make("Frame", { Size = UDim2.fromScale(0.96, 0.028), Position = UDim2.fromScale(0, 0.685), BackgroundColor3 = Color3.fromRGB(34, 7, 13), BorderSizePixel = 0, ZIndex = 4 }, leftCol) round(barBg, 999) stroke(barBg, RED_GLOW, 1.2, 0.18)
+	loadFill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = RED_GLOW, BorderSizePixel = 0, ZIndex = 5 }, barBg) round(loadFill, 999)
 	local eqHolder = make("Frame", { Size = UDim2.fromScale(0.96, 0.14), Position = UDim2.fromScale(0, 0.742), BackgroundTransparency = 1, ZIndex = 4 }, leftCol)
 	loadEqBars = {}
 	for i = 1, 36 do
-		local xScale, wScale = (i - 1) / 36, (1 / 36) * 0.68
-		local bar = make("Frame", { Size = UDim2.new(wScale, 0, 0.3, 0), Position = UDim2.new(xScale, 0, 0.7, 0), BackgroundColor3 = (i % 2 == 0) and RED_GLOW or RED_ACCENT, BorderSizePixel = 0, ZIndex = 4 }, eqHolder)
-		round(bar, 999)
-		table.insert(loadEqBars, { bar = bar, xScale = xScale, wScale = wScale, freq = 2.6 + (i % 6) * 0.45, phase = i * 0.42 })
+		local xS, wS = (i - 1) / 36, (1 / 36) * 0.68
+		local b = make("Frame", { Size = UDim2.new(wS, 0, 0.3, 0), Position = UDim2.new(xS, 0, 0.7, 0), BackgroundColor3 = (i % 2 == 0) and RED_GLOW or RED_ACCENT, BorderSizePixel = 0, ZIndex = 4 }, eqHolder) round(b, 999)
+		table.insert(loadEqBars, { bar = b, xScale = xS, wScale = wS, freq = 2.6 + (i % 6) * 0.45, phase = i * 0.42 })
 	end
 end
 
 do
 	local eyeCircle = make("Frame", { Size = UDim2.fromScale(0.54, 0.54), Position = UDim2.new(0.78, 0, 0.43, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(238, 224, 228), BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, loadRoot)
-	make("UIAspectRatioConstraint", { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height }, eyeCircle)
-	round(eyeCircle, 999) stroke(eyeCircle, RED_GLOW, 2.6, 0.12)
-	make("UIGradient", {
-		Rotation = 90,
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(165, 145, 152)),
-			ColorSequenceKeypoint.new(0.22, Color3.fromRGB(242, 232, 236)),
-			ColorSequenceKeypoint.new(0.78, Color3.fromRGB(232, 216, 222)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(145, 125, 132)),
-		})
-	}, eyeCircle)
-
+	make("UIAspectRatioConstraint", { AspectRatio = 1, DominantAxis = Enum.DominantAxis.Height }, eyeCircle) round(eyeCircle, 999) stroke(eyeCircle, RED_GLOW, 2.6, 0.12)
 	local scannerBar = make("Frame", { Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromScale(0, 0), BackgroundColor3 = Color3.fromRGB(255, 175, 185), BackgroundTransparency = 0.65, BorderSizePixel = 0, ZIndex = 14 }, eyeCircle)
-
-	local irisField = make("Frame", { Size = UDim2.fromScale(0.76, 0.76), Position = UDim2.fromScale(0.12, 0.12), BackgroundColor3 = Color3.fromRGB(196, 16, 30), BorderSizePixel = 0, ZIndex = 7 }, eyeCircle)
-	round(irisField, 999) stroke(irisField, Color3.fromRGB(22, 2, 6), 2.8, 0.04)
-	make("UIGradient", {
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(245, 42, 62)),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(178, 12, 26)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(82, 4, 12)),
-		})
-	}, irisField)
-
-	for rLine = 1, 14 do
-		local rAng = math.rad((rLine - 1) * (360 / 14))
-		local vLine = make("Frame", { Size = UDim2.fromScale(0.018, 0.86), Position = UDim2.new(0.5 + math.cos(rAng) * 0.20, -1, 0.5 + math.sin(rAng) * 0.20, -10), Rotation = math.deg(rAng) + 90, BackgroundColor3 = Color3.fromRGB(255, 95, 110), BackgroundTransparency = 0.78, BorderSizePixel = 0, ZIndex = 7 }, irisField)
-		round(vLine, 999)
-	end
-
+	local irisField = make("Frame", { Size = UDim2.fromScale(0.76, 0.76), Position = UDim2.fromScale(0.12, 0.12), BackgroundColor3 = Color3.fromRGB(196, 16, 30), BorderSizePixel = 0, ZIndex = 7 }, eyeCircle) round(irisField, 999) stroke(irisField, Color3.fromRGB(22, 2, 6), 2.8, 0.04)
 	local mangekyoSpin = make("Frame", { Size = UDim2.fromScale(0.92, 0.92), Position = UDim2.fromScale(0.04, 0.04), BackgroundTransparency = 1, ZIndex = 8 }, irisField)
-	local mangekyoRing = make("Frame", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), BackgroundTransparency = 1, ZIndex = 8 }, mangekyoSpin)
-	round(mangekyoRing, 999) stroke(mangekyoRing, Color3.fromRGB(10, 2, 5), 2.5, 0.05)
-
+	local mangekyoRing = make("Frame", { Size = UDim2.fromScale(0.72, 0.72), Position = UDim2.fromScale(0.14, 0.14), BackgroundTransparency = 1, ZIndex = 8 }, mangekyoSpin) round(mangekyoRing, 999) stroke(mangekyoRing, Color3.fromRGB(10, 2, 5), 2.5, 0.05)
 	for bIdx = 1, 3 do
-		local baseDeg = (bIdx - 1) * 120
-		local rad = math.rad(baseDeg)
-		local arm = make("Frame", { Size = UDim2.fromScale(0.14, 0.40), Position = UDim2.new(0.5 + math.cos(rad) * 0.17, -5, 0.5 + math.sin(rad) * 0.17, -11), Rotation = baseDeg + 90, BackgroundColor3 = Color3.fromRGB(8, 2, 4), BorderSizePixel = 0, ZIndex = 9 }, mangekyoSpin)
-		round(arm, 999)
-		local tipAng = math.rad(baseDeg + 34)
-		local bladeTip = make("Frame", { Size = UDim2.fromScale(0.10, 0.24), Position = UDim2.new(0.5 + math.cos(tipAng) * 0.29, -4, 0.5 + math.sin(tipAng) * 0.29, -6), Rotation = baseDeg + 135, BackgroundColor3 = Color3.fromRGB(8, 2, 4), BorderSizePixel = 0, ZIndex = 9 }, mangekyoSpin)
-		round(bladeTip, 999)
-		local tomoe = make("Frame", { Size = UDim2.fromScale(0.13, 0.13), Position = UDim2.new(0.5 + math.cos(rad) * 0.32, -4, 0.5 + math.sin(rad) * 0.32, -4), BackgroundColor3 = Color3.fromRGB(10, 2, 5), BorderSizePixel = 0, ZIndex = 10 }, mangekyoSpin)
-		round(tomoe, 999) stroke(tomoe, RED_GLOW, 0.8, 0.45)
+		local deg, rad = (bIdx - 1) * 120, math.rad((bIdx - 1) * 120)
+		local arm = make("Frame", { Size = UDim2.fromScale(0.14, 0.40), Position = UDim2.new(0.5 + math.cos(rad) * 0.17, -5, 0.5 + math.sin(rad) * 0.17, -11), Rotation = deg + 90, BackgroundColor3 = Color3.fromRGB(8, 2, 4), BorderSizePixel = 0, ZIndex = 9 }, mangekyoSpin) round(arm, 999)
+		local tAng = math.rad(deg + 34)
+		local blade = make("Frame", { Size = UDim2.fromScale(0.10, 0.24), Position = UDim2.new(0.5 + math.cos(tAng) * 0.29, -4, 0.5 + math.sin(tAng) * 0.29, -6), Rotation = deg + 135, BackgroundColor3 = Color3.fromRGB(8, 2, 4), BorderSizePixel = 0, ZIndex = 9 }, mangekyoSpin) round(blade, 999)
+		local tomoe = make("Frame", { Size = UDim2.fromScale(0.13, 0.13), Position = UDim2.new(0.5 + math.cos(rad) * 0.32, -4, 0.5 + math.sin(rad) * 0.32, -4), BackgroundColor3 = Color3.fromRGB(10, 2, 5), BorderSizePixel = 0, ZIndex = 10 }, mangekyoSpin) round(tomoe, 999) stroke(tomoe, RED_GLOW, 0.8, 0.45)
 	end
-
-	local pupil = make("Frame", { Size = UDim2.fromScale(0.27, 0.27), Position = UDim2.fromScale(0.365, 0.365), BackgroundColor3 = Color3.fromRGB(5, 1, 3), BorderSizePixel = 0, ZIndex = 11 }, irisField)
-	round(pupil, 999) stroke(pupil, RED_GLOW, 1.2, 0.35)
-	local eyeGlintMain = make("Frame", { Size = UDim2.fromScale(0.14, 0.14), Position = UDim2.fromScale(0.20, 0.18), BackgroundColor3 = Color3.fromRGB(255, 250, 252), BackgroundTransparency = 0.12, BorderSizePixel = 0, ZIndex = 12 }, irisField)
-	round(eyeGlintMain, 999)
-	local eyeGlintSub = make("Frame", { Size = UDim2.fromScale(0.065, 0.065), Position = UDim2.fromScale(0.68, 0.66), BackgroundColor3 = Color3.fromRGB(255, 235, 240), BackgroundTransparency = 0.28, BorderSizePixel = 0, ZIndex = 12 }, irisField)
-	round(eyeGlintSub, 999)
-
-	local topLid = make("Frame", { Size = UDim2.new(1.1, 0, 0.24, 0), Position = UDim2.new(-0.05, 0, -0.09, 0), Rotation = -4, BackgroundColor3 = Color3.fromRGB(14, 5, 8), BorderSizePixel = 0, ZIndex = 13 }, eyeCircle)
-	round(topLid, 999)
-	local botLid = make("Frame", { Size = UDim2.new(1.1, 0, 0.22, 0), Position = UDim2.new(-0.05, 0, 0.87, 0), Rotation = 4, BackgroundColor3 = Color3.fromRGB(14, 5, 8), BorderSizePixel = 0, ZIndex = 13 }, eyeCircle)
-	round(botLid, 999)
-
+	local pupil = make("Frame", { Size = UDim2.fromScale(0.27, 0.27), Position = UDim2.fromScale(0.365, 0.365), BackgroundColor3 = Color3.fromRGB(5, 1, 3), BorderSizePixel = 0, ZIndex = 11 }, irisField) round(pupil, 999) stroke(pupil, RED_GLOW, 1.2, 0.35)
+	local topLid = make("Frame", { Size = UDim2.new(1.1, 0, 0.24, 0), Position = UDim2.new(-0.05, 0, -0.09, 0), Rotation = -4, BackgroundColor3 = Color3.fromRGB(14, 5, 8), BorderSizePixel = 0, ZIndex = 13 }, eyeCircle) round(topLid, 999)
+	local botLid = make("Frame", { Size = UDim2.new(1.1, 0, 0.22, 0), Position = UDim2.new(-0.05, 0, 0.87, 0), Rotation = 4, BackgroundColor3 = Color3.fromRGB(14, 5, 8), BorderSizePixel = 0, ZIndex = 13 }, eyeCircle) round(botLid, 999)
 	local telemetryLbl = make("TextLabel", { Size = UDim2.fromScale(0.34, 0.045), Position = UDim2.new(0.78, 0, 0.74, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Text = "MANGEKYO: 0% | TSUKUYOMI: STANDBY", Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = Color3.fromRGB(250, 244, 247), ZIndex = 11 }, loadRoot)
-	local badgeLbl = make("TextLabel", { Size = UDim2.fromScale(0.30, 0.075), Position = UDim2.new(0.78, 0, 0.82, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(12, 4, 7), Text = ENGINE_BADGE, Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = RED_GLOW, BorderSizePixel = 0, ZIndex = 11 }, loadRoot)
-	round(badgeLbl, 6) stroke(badgeLbl, RED_GLOW, 1.5, 0.08) addTextConstraint(badgeLbl, 9, 15)
+	local badgeLbl = make("TextLabel", { Size = UDim2.fromScale(0.30, 0.075), Position = UDim2.new(0.78, 0, 0.82, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(12, 4, 7), Text = ENGINE_BADGE, Font = Enum.Font.GothamBlack, TextScaled = true, TextColor3 = RED_GLOW, BorderSizePixel = 0, ZIndex = 11 }, loadRoot) round(badgeLbl, 6) stroke(badgeLbl, RED_GLOW, 1.5, 0.08) addTextConstraint(badgeLbl, 9, 15)
 
 	local loadTween = TweenService:Create(loadFill, TweenInfo.new(LOAD_DURATION, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { Size = UDim2.fromScale(1, 1) })
 	loadTween:Play()
-
 	local loadConn = RunService.RenderStepped:Connect(function()
 		if not loadGui or not loadGui.Parent then return end
 		local t = os.clock()
-		loadOrbitRing1.Rotation = (t * 8) % 360
-		loadOrbitRing2.Rotation = (-t * 12) % 360
-		loadOrbitRing3.Rotation = (t * 16) % 360
-		scannerBar.Position = UDim2.fromScale(0, (t * 0.24) % 1)
-
-		for _, tk in ipairs(reactorTicks) do
-			local a = tk.ang + t * 0.18
-			tk.frame.Position = UDim2.new(0.78, math.cos(a) * 168 - 2.5, 0.48, math.sin(a) * 168 - 6)
-			tk.frame.Rotation = math.deg(a) + 90
-			tk.frame.BackgroundTransparency = 0.35 + 0.45 * ((math.sin(t * 3.5 + tk.idx) + 1) * 0.5)
-		end
-		for _, sp in ipairs(sparks) do
-			local yDrift = (sp.y - ((t * 0.03 * sp.spd + sp.phase) % 1)) % 1
-			local xWobble = math.clamp(sp.x + math.sin(t * 1.4 + sp.phase) * 0.015, 0.02, 0.98)
-			sp.frame.Position = UDim2.fromScale(xWobble, yDrift)
-			sp.frame.BackgroundTransparency = 0.35 + 0.55 * ((math.sin(t * 3 + sp.phase) + 1) * 0.5)
-		end
-
-		local progress = math.clamp(loadFill.Size.X.Scale, 0, 1)
-		local pctInt = math.floor(progress * 100)
-		pctLbl.Text = string.rep(">", 10) .. tostring(pctInt) .. string.rep("<", 10)
-
-		if statusSubLbl and statusSubLbl.Parent then
-			if pctInt < 35 then
-				statusSubLbl.Text = "AWAKENING ITACHI MANGEKYO SHARINGAN..."
-			elseif pctInt < 75 then
-				statusSubLbl.Text = "SYNCHRONIZING GENJUTSU & 5-RING PULSAR..."
-			else
-				statusSubLbl.Text = "STABILIZING ROYAL CROWN & SAUCER UFO..."
-			end
-		end
-
-		for _, m in ipairs(loadEqBars) do
-			local hScale = math.clamp(0.18 + ((math.sin(t * m.freq + m.phase) + 1) * 0.5) * 0.78, 0.15, 1)
-			m.bar.Size = UDim2.new(m.wScale, 0, hScale, 0)
-			m.bar.Position = UDim2.new(m.xScale, 0, 1 - hScale, 0)
-		end
-
-		mangekyoSpin.Rotation = (t * (14 + progress * 24)) % 360
-		local eyePulse = 1 + math.sin(t * 2.8) * 0.02
-		pupil.Size = UDim2.fromScale(0.27 * eyePulse, 0.27 * eyePulse)
-		pupil.Position = UDim2.fromScale(0.5 - (0.135 * eyePulse), 0.5 - (0.135 * eyePulse))
-		telemetryLbl.Text = "MANGEKYO: " .. tostring(pctInt) .. "% | AMATERASU: " .. tostring(math.floor(10 + progress * 90)) .. "% | GENJUTSU"
+		loadOrbitRing1.Rotation = (t * 8) % 360 loadOrbitRing2.Rotation = (-t * 12) % 360 loadOrbitRing3.Rotation = (t * 16) % 360 scannerBar.Position = UDim2.fromScale(0, (t * 0.24) % 1)
+		for _, tk in ipairs(reactorTicks) do local a = tk.ang + t * 0.18 tk.frame.Position = UDim2.new(0.78, math.cos(a) * 168 - 2.5, 0.48, math.sin(a) * 168 - 6) tk.frame.Rotation = math.deg(a) + 90 end
+		for _, sp in ipairs(sparks) do sp.frame.Position = UDim2.fromScale(math.clamp(sp.x + math.sin(t * 1.4 + sp.phase) * 0.015, 0.02, 0.98), (sp.y - ((t * 0.03 * sp.spd + sp.phase) % 1)) % 1) end
+		local p = math.clamp(loadFill.Size.X.Scale, 0, 1) local pct = math.floor(p * 100)
+		pctLbl.Text = string.rep(">", 10) .. tostring(pct) .. string.rep("<", 10)
+		if statusSubLbl and statusSubLbl.Parent then statusSubLbl.Text = pct < 35 and "AWAKENING ITACHI MANGEKYO SHARINGAN..." or (pct < 75 and "SYNCHRONIZING GENJUTSU & 5-RING PULSAR..." or "STABILIZING ROYAL CROWN & SAUCER UFO...") end
+		for _, m in ipairs(loadEqBars) do local hS = math.clamp(0.18 + ((math.sin(t * m.freq + m.phase) + 1) * 0.5) * 0.78, 0.15, 1) m.bar.Size = UDim2.new(m.wScale, 0, hS, 0) m.bar.Position = UDim2.new(m.xScale, 0, 1 - hS, 0) end
+		mangekyoSpin.Rotation = (t * (14 + p * 24)) % 360
+		telemetryLbl.Text = "MANGEKYO: " .. tostring(pct) .. "% | AMATERASU: " .. tostring(math.floor(10 + p * 90)) .. "% | GENJUTSU"
 	end)
-
 	loadTween.Completed:Wait()
 	if loadConn then loadConn:Disconnect() end
-	pctLbl.Text = string.rep(">", 10) .. "100" .. string.rep("<", 10)
-	if statusSubLbl and statusSubLbl.Parent then statusSubLbl.Text = "ITACHI SHARINGAN AWAKENED — LAUNCHING AURA HUB" end
-	task.wait(0.2)
+	task.wait(0.15)
 end
 if loadGui then pcall(function() loadGui:Destroy() end) end
--- ===== AURA HUB V8 (PART 8/10) =====
+-- ===== AURA HUB V8 (PART 10/12) =====
 local screenGui = make("ScreenGui", { Name = "AuraHubUI", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 999999, Enabled = true }, parentGui)
 local toggleGui = make("ScreenGui", { Name = "AuraHubToggle", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000005, Enabled = true }, parentGui)
 
 local openUiBtn = make("TextButton", { Size = UDim2.fromOffset(108, 36), Position = UDim2.new(0.02, 0, 0.86, -18), BackgroundColor3 = BG_DARK, Text = "CLOSE UI", Font = Enum.Font.GothamBlack, TextSize = 13, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0, Active = true, Draggable = true, Visible = true, ZIndex = 50 }, toggleGui)
-round(openUiBtn, 8)
-local toggleStroke = stroke(openUiBtn, GREEN_LIGHT, 1.85, 0.05)
+round(openUiBtn, 8) local toggleStroke = stroke(openUiBtn, GREEN_LIGHT, 1.85, 0.05)
 
 local mainFrame = make("Frame", { Size = UDim2.fromScale(0.68, 0.78), Position = UDim2.fromScale(0.18, 0.11), BackgroundColor3 = BG_DARK, BackgroundTransparency = 0, BorderSizePixel = 0, Active = true, ClipsDescendants = true, Visible = true, ZIndex = 2 }, screenGui)
-round(mainFrame, 14)
-local mainBorderStroke = stroke(mainFrame, GREEN_LIGHT, 2.4, 0.05)
+round(mainFrame, 14) local mainBorderStroke = stroke(mainFrame, GREEN_LIGHT, 2.4, 0.05)
 make("UISizeConstraint", { MinSize = Vector2.new(440, 300), MaxSize = Vector2.new(820, 560) }, mainFrame)
 
 local codeBgHolder = make("Frame", { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0), BackgroundColor3 = BG_DARK, BackgroundTransparency = 0.08, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, mainFrame)
@@ -1175,31 +933,20 @@ local codeLinesLbl = make("TextLabel", { Size = UDim2.new(1, -18, 2.6, 0), Posit
 
 local CODE_SNIPPETS = {
 	"local Players = game:GetService('Players')",
-	"local RunService = game:GetService('RunService')",
 	"function buildPulsarRig() return createFiveRingPulsar(2.0) end",
 	"function buildCrownRig() return attachCrownWithMoti() end",
 	"function buildDetailedUfoRig() return spawnTopGearUfo() end",
-	"function fireRailgunAmmo() return launchBlueBolt() end",
 	"[AURA-HUB] green_flicker_bus -> ACTIVE",
-	"[PULSAR-CORE] rings = 5 | max_size = 2.0",
-	"[CROWN-SYS] prongs = 12 | moti = 24",
-	"[SPECIAL-UFO] spin_head + railgun + fly -> READY",
+	"[SPECIAL-UFO] fixed_railgun + scope_aim -> READY",
 }
 
 RunService.RenderStepped:Connect(function()
 	if not screenGui or not screenGui.Parent or not mainFrame or not mainFrame.Parent then return end
 	local t = os.clock()
 	local flicker = math.clamp(0.55 + 0.30 * math.sin(t * 29) + 0.15 * math.cos(t * 53), 0.15, 1.0)
-	local lightGreenCol = Color3.fromRGB(110, 255, 165):Lerp(Color3.fromRGB(205, 255, 224), 0.35 + 0.35 * math.sin(t * 17))
-	if mainBorderStroke and mainBorderStroke.Parent then
-		mainBorderStroke.Color = lightGreenCol
-		mainBorderStroke.Transparency = math.clamp(1 - flicker, 0.02, 0.72)
-		mainBorderStroke.Thickness = 1.8 + flicker * 1.1
-	end
-	if toggleStroke and toggleStroke.Parent then
-		toggleStroke.Color = lightGreenCol
-		toggleStroke.Transparency = math.clamp(1 - flicker, 0.05, 0.65)
-	end
+	local col = Color3.fromRGB(110, 255, 165):Lerp(Color3.fromRGB(205, 255, 224), 0.35 + 0.35 * math.sin(t * 17))
+	if mainBorderStroke and mainBorderStroke.Parent then mainBorderStroke.Color = col mainBorderStroke.Transparency = math.clamp(1 - flicker, 0.02, 0.72) mainBorderStroke.Thickness = 1.8 + flicker * 1.1 end
+	if toggleStroke and toggleStroke.Parent then toggleStroke.Color = col toggleStroke.Transparency = math.clamp(1 - flicker, 0.05, 0.65) end
 end)
 
 task.spawn(function()
@@ -1207,13 +954,8 @@ task.spawn(function()
 	while screenGui and screenGui.Parent and mainFrame and mainFrame.Parent do
 		if mainFrame.Visible and codeBgHolder.Visible then
 			local lines = {}
-			for i = 0, 26 do
-				local idx = ((step + i - 1) % #CODE_SNIPPETS) + 1
-				table.insert(lines, string.format("0x%03X  %s", (step + i) * 4, CODE_SNIPPETS[idx]))
-			end
-			codeLinesLbl.Text = table.concat(lines, "\n")
-			codeLinesLbl.Position = UDim2.fromOffset(9, -((os.clock() * 6) % 24))
-			step += 1
+			for i = 0, 26 do table.insert(lines, string.format("0x%03X  %s", (step + i) * 4, CODE_SNIPPETS[((step + i - 1) % #CODE_SNIPPETS) + 1])) end
+			codeLinesLbl.Text = table.concat(lines, "\n") codeLinesLbl.Position = UDim2.fromOffset(9, -((os.clock() * 6) % 24)) step += 1
 		end
 		task.wait(0.36)
 	end
@@ -1230,166 +972,83 @@ end
 local tabPages = {}
 do
 	local bodyHolder = make("Frame", { Size = UDim2.new(1, -16, 1, -52), Position = UDim2.fromOffset(8, 48), BackgroundTransparency = 1, ZIndex = 8 }, mainFrame)
-	local leftSidebar = makeCtrl("Frame", { Size = UDim2.new(0, 128, 1, 0), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0, ZIndex = 8 }, bodyHolder)
-	round(leftSidebar, 10)
+	local leftSidebar = makeCtrl("Frame", { Size = UDim2.new(0, 128, 1, 0), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0, ZIndex = 8 }, bodyHolder) round(leftSidebar, 10)
 	local pageContainer = make("Frame", { Size = UDim2.new(1, -138, 1, 0), Position = UDim2.fromOffset(138, 0), BackgroundTransparency = 1, ZIndex = 8 }, bodyHolder)
-
-	local tabSpecs = {
-		{ key = "AURA", icon = "◉", label = "AURA" },
-		{ key = "SPECIAL AURA", icon = "🛸", label = "SPECIAL AURA" },
-		{ key = "SETTING", icon = "⚙", label = "SETTING" },
-		{ key = "CREDIT", icon = "★", label = "CREDIT" },
-	}
-
+	local tabSpecs = { { key = "AURA", icon = "◉", label = "AURA" }, { key = "SPECIAL AURA", icon = "🛸", label = "SPECIAL AURA" }, { key = "SETTING", icon = "⚙", label = "SETTING" }, { key = "CREDIT", icon = "★", label = "CREDIT" } }
 	local tabBtns = {}
 	for i, spec in ipairs(tabSpecs) do
 		local isFirst = (i == 1)
 		local btn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 34), Position = UDim2.fromOffset(6, 8 + (i - 1) * 40), BackgroundColor3 = isFirst and TAB_BG_DARK_ACTIVE or TAB_BG_DARK, Text = "  " .. spec.icon .. "   " .. spec.label, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = isFirst and TEXT_LIGHT or TEXT_MUTED, BorderSizePixel = 0, ZIndex = 10 }, leftSidebar)
-		round(btn, 8)
-		tabBtns[spec.key] = btn
+		round(btn, 8) tabBtns[spec.key] = btn
 		tabPages[spec.key] = make("ScrollingFrame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScrollBarThickness = 4, CanvasSize = UDim2.new(0, 0, 0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = isFirst, BorderSizePixel = 0, ZIndex = 8 }, pageContainer)
 	end
-
 	local function selectTab(name)
-		for key, page in pairs(tabPages) do
-			local active = (key == name)
-			page.Visible = active
-			if tabBtns[key] then
-				tabBtns[key].BackgroundColor3 = active and TAB_BG_DARK_ACTIVE or TAB_BG_DARK
-				tabBtns[key].TextColor3 = active and TEXT_LIGHT or TEXT_MUTED
-			end
-		end
+		for k, p in pairs(tabPages) do local a = (k == name) p.Visible = a if tabBtns[k] then tabBtns[k].BackgroundColor3 = a and TAB_BG_DARK_ACTIVE or TAB_BG_DARK tabBtns[k].TextColor3 = a and TEXT_LIGHT or TEXT_MUTED end end
 	end
-
-	for key, b in pairs(tabBtns) do onTap(b, function() selectTab(key) end) end
+	for k, b in pairs(tabBtns) do onTap(b, function() selectTab(k) end) end
 end
--- ===== AURA HUB V8 (PART 9/10) =====
-local railgunGui = make("ScreenGui", {
-	Name = "AuraHubRailgunMiniUI",
-	IgnoreGuiInset = true,
-	ResetOnSpawn = false,
-	DisplayOrder = 1000006,
-	Enabled = false,
-}, parentGui)
+-- ===== AURA HUB V8 (PART 11/12) =====
+flyScopeGui = make("ScreenGui", { Name = "AuraHubFlyScopeUI", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000007, Enabled = false }, parentGui)
+local scopeOuter = make("Frame", { Size = UDim2.fromOffset(76, 76), Position = UDim2.new(0.5, -38, 0.5, -38), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 70 }, flyScopeGui)
+round(scopeOuter, 999) stroke(scopeOuter, Color3.fromRGB(115, 225, 255), 2, 0.1)
+local scopeInner = make("Frame", { Size = UDim2.fromOffset(10, 10), Position = UDim2.new(0.5, -5, 0.5, -5), BackgroundColor3 = Color3.fromRGB(140, 235, 255), BorderSizePixel = 0, ZIndex = 71 }, scopeOuter) round(scopeInner, 999)
+make("Frame", { Size = UDim2.fromOffset(18, 2), Position = UDim2.new(0.5, -9, 0.5, -1), BackgroundColor3 = Color3.fromRGB(115, 225, 255), BorderSizePixel = 0, ZIndex = 71 }, scopeOuter)
+make("Frame", { Size = UDim2.fromOffset(2, 18), Position = UDim2.new(0.5, -1, 0.5, -9), BackgroundColor3 = Color3.fromRGB(115, 225, 255), BorderSizePixel = 0, ZIndex = 71 }, scopeOuter)
 
-local rgPanel = makeCtrl("Frame", {
-	Size = UDim2.fromOffset(176, 186),
-	Position = UDim2.new(0.76, -88, 0.56, -93),
-	BackgroundColor3 = BG_DARK,
-	BackgroundTransparency = 0.08,
-	BorderSizePixel = 0,
-	Active = true,
-	Draggable = true,
-	ZIndex = 60,
-}, railgunGui)
-round(rgPanel, 10)
-stroke(rgPanel, Color3.fromRGB(90, 200, 255), 1.8, 0.1)
+getScopeWorldTarget = function()
+	local cam = Workspace.CurrentCamera
+	if not cam then return nil end
+	local vp = cam.ViewportSize
+	local ray = cam:ViewportPointToRay(vp.X * 0.5, vp.Y * 0.5)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local excl = {}
+	if localPlayer and localPlayer.Character then table.insert(excl, localPlayer.Character) end
+	if ufoModel then table.insert(excl, ufoModel) end
+	params.FilterDescendantsInstances = excl
+	local hit = Workspace:Raycast(ray.Origin, ray.Direction * 300, params)
+	return hit and hit.Position or (ray.Origin + ray.Direction * 140)
+end
 
-make("TextLabel", {
-	Size = UDim2.new(1, -12, 0, 24),
-	Position = UDim2.fromOffset(6, 4),
-	BackgroundTransparency = 1,
-	Text = "⚡ RAILGUN PAD",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 11,
-	TextColor3 = Color3.fromRGB(120, 220, 255),
-	ZIndex = 62,
-}, rgPanel)
-
-local shootOnceBtn = makeCtrl("TextButton", {
-	Size = UDim2.new(1, -16, 0, 32),
-	Position = UDim2.fromOffset(8, 32),
-	BackgroundColor3 = Color3.fromRGB(18, 92, 165),
-	Text = "SHOOT",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 11,
-	TextColor3 = TEXT_LIGHT,
-	BorderSizePixel = 0,
-	ZIndex = 62,
-}, rgPanel)
-round(shootOnceBtn, 7)
-
-local autoShootBtn = makeCtrl("TextButton", {
-	Size = UDim2.new(1, -16, 0, 32),
-	Position = UDim2.fromOffset(8, 70),
-	BackgroundColor3 = BG_INPUT,
-	Text = "AUTO SHOOT: OFF",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 10,
-	TextColor3 = TEXT_MUTED,
-	BorderSizePixel = 0,
-	ZIndex = 62,
-}, rgPanel)
-round(autoShootBtn, 7)
-
-local clickShootBtn = makeCtrl("TextButton", {
-	Size = UDim2.new(1, -16, 0, 32),
-	Position = UDim2.fromOffset(8, 108),
-	BackgroundColor3 = BG_INPUT,
-	Text = "CLICK SHOOT: OFF",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 10,
-	TextColor3 = TEXT_MUTED,
-	BorderSizePixel = 0,
-	ZIndex = 62,
-}, rgPanel)
-round(clickShootBtn, 7)
-
-local ufoFlyBtn = makeCtrl("TextButton", {
-	Size = UDim2.new(1, -16, 0, 32),
-	Position = UDim2.fromOffset(8, 146),
-	BackgroundColor3 = BG_INPUT,
-	Text = "UFO FLY: OFF",
-	Font = Enum.Font.GothamBlack,
-	TextSize = 10,
-	TextColor3 = TEXT_MUTED,
-	BorderSizePixel = 0,
-	ZIndex = 62,
-}, rgPanel)
-round(ufoFlyBtn, 7)
+local railgunGui = make("ScreenGui", { Name = "AuraHubRailgunMiniUI", IgnoreGuiInset = true, ResetOnSpawn = false, DisplayOrder = 1000006, Enabled = false }, parentGui)
+local rgPanel = makeCtrl("Frame", { Size = UDim2.fromOffset(176, 186), Position = UDim2.new(0.76, -88, 0.56, -93), BackgroundColor3 = BG_DARK, BackgroundTransparency = 0.08, BorderSizePixel = 0, Active = true, Draggable = true, ZIndex = 60 }, railgunGui)
+round(rgPanel, 10) stroke(rgPanel, Color3.fromRGB(90, 200, 255), 1.8, 0.1)
+make("TextLabel", { Size = UDim2.new(1, -12, 0, 24), Position = UDim2.fromOffset(6, 4), BackgroundTransparency = 1, Text = "⚡ RAILGUN PAD", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = Color3.fromRGB(120, 220, 255), ZIndex = 62 }, rgPanel)
+local shootOnceBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 32), BackgroundColor3 = Color3.fromRGB(18, 92, 165), Text = "SHOOT", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0, ZIndex = 62 }, rgPanel) round(shootOnceBtn, 7)
+local autoShootBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 70), BackgroundColor3 = BG_INPUT, Text = "AUTO SHOOT: OFF", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_MUTED, BorderSizePixel = 0, ZIndex = 62 }, rgPanel) round(autoShootBtn, 7)
+local clickShootBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 108), BackgroundColor3 = BG_INPUT, Text = "CLICK SHOOT: OFF", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_MUTED, BorderSizePixel = 0, ZIndex = 62 }, rgPanel) round(clickShootBtn, 7)
+local ufoFlyBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -16, 0, 32), Position = UDim2.fromOffset(8, 146), BackgroundColor3 = BG_INPUT, Text = "UFO FLY: OFF", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_MUTED, BorderSizePixel = 0, ZIndex = 62 }, rgPanel) round(ufoFlyBtn, 7)
 
 local function syncRailgunMiniButtons()
-	autoShootBtn.Text = ufoState.autoShoot and "AUTO SHOOT: ON" or "AUTO SHOOT: OFF"
-	autoShootBtn.BackgroundColor3 = ufoState.autoShoot and GREEN_DARK or BG_INPUT
-	autoShootBtn.TextColor3 = ufoState.autoShoot and TEXT_LIGHT or TEXT_MUTED
-
-	clickShootBtn.Text = ufoState.clickShoot and "CLICK SHOOT: ON" or "CLICK SHOOT: OFF"
-	clickShootBtn.BackgroundColor3 = ufoState.clickShoot and GREEN_DARK or BG_INPUT
-	clickShootBtn.TextColor3 = ufoState.clickShoot and TEXT_LIGHT or TEXT_MUTED
-
-	ufoFlyBtn.Text = ufoFlyActive and "UFO FLY: ON" or "UFO FLY: OFF"
-	ufoFlyBtn.BackgroundColor3 = ufoFlyActive and GREEN_DARK or BG_INPUT
-	ufoFlyBtn.TextColor3 = ufoFlyActive and TEXT_LIGHT or TEXT_MUTED
+	autoShootBtn.Text = ufoState.autoShoot and "AUTO SHOOT: ON" or "AUTO SHOOT: OFF" autoShootBtn.BackgroundColor3 = ufoState.autoShoot and GREEN_DARK or BG_INPUT autoShootBtn.TextColor3 = ufoState.autoShoot and TEXT_LIGHT or TEXT_MUTED
+	clickShootBtn.Text = ufoState.clickShoot and "CLICK SHOOT: ON" or "CLICK SHOOT: OFF" clickShootBtn.BackgroundColor3 = ufoState.clickShoot and GREEN_DARK or BG_INPUT clickShootBtn.TextColor3 = ufoState.clickShoot and TEXT_LIGHT or TEXT_MUTED
+	ufoFlyBtn.Text = ufoFlyActive and "UFO FLY: ON" or "UFO FLY: OFF" ufoFlyBtn.BackgroundColor3 = ufoFlyActive and GREEN_DARK or BG_INPUT ufoFlyBtn.TextColor3 = ufoFlyActive and TEXT_LIGHT or TEXT_MUTED
 end
 
-onTap(shootOnceBtn, function()
-	if typeof(triggerRailgunShot) == "function" then
-		triggerRailgunShot()
-	end
-end)
-
-onTap(autoShootBtn, function()
-	ufoState.autoShoot = not ufoState.autoShoot
-	syncRailgunMiniButtons()
-end)
-
-onTap(clickShootBtn, function()
-	ufoState.clickShoot = not ufoState.clickShoot
-	syncRailgunMiniButtons()
-end)
-
+onTap(shootOnceBtn, function() if typeof(triggerRailgunShot) == "function" then triggerRailgunShot() end end)
+onTap(autoShootBtn, function() ufoState.autoShoot = not ufoState.autoShoot syncRailgunMiniButtons() end)
+onTap(clickShootBtn, function() ufoState.clickShoot = not ufoState.clickShoot syncRailgunMiniButtons() end)
 onTap(ufoFlyBtn, function()
 	if not ufoFlyActive then
-		if not ufoState.enabled then
-			setUfoEnabled(true)
-		end
+		if not ufoState.enabled then setUfoEnabled(true) end
 		local head = localPlayer and localPlayer.Character and (localPlayer.Character:FindFirstChild("Head") or localPlayer.Character:FindFirstChild("HumanoidRootPart"))
-		flyWorldPos = head and (head.Position + Vector3.new(0, 2.2, 0)) or Vector3.new(0, 15, 0)
+		flyWorldPos = head and (head.Position + Vector3.new(0, 3.2, 0)) or Vector3.new(0, 15, 0)
+		local cam = Workspace.CurrentCamera
+		if cam then local _, yRot, xRot = cam.CFrame:ToOrientation() flyCamYaw = yRot flyCamPitch = math.clamp(xRot, -1.15, 0.95) end
 		ufoFlyActive = true
+		if flyScopeGui then flyScopeGui.Enabled = true end
 	else
 		stopUfoFly()
 	end
 	syncRailgunMiniButtons()
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if not ufoFlyActive then return end
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+		flyCamYaw -= input.Delta.X * 0.0055
+		flyCamPitch = math.clamp(flyCamPitch - input.Delta.Y * 0.0045, -1.15, 0.95)
+	end
 end)
 
 UserInputService.InputBegan:Connect(function(input)
@@ -1398,45 +1057,29 @@ UserInputService.InputBegan:Connect(function(input)
 		local cam = Workspace.CurrentCamera
 		if cam then
 			local ray = cam:ViewportPointToRay(input.Position.X, input.Position.Y)
-			local result = Workspace:Raycast(ray.Origin, ray.Direction * 250)
-			local targetPos = result and result.Position or (ray.Origin + ray.Direction * 80)
-			if typeof(triggerRailgunShot) == "function" then
-				triggerRailgunShot(targetPos)
-			end
+			local hit = Workspace:Raycast(ray.Origin, ray.Direction * 250)
+			if typeof(triggerRailgunShot) == "function" then triggerRailgunShot(hit and hit.Position or (ray.Origin + ray.Direction * 80)) end
 		end
 	end
 end)
 
 local function makeStepperCard(parent, yPos, titleText, subText, minVal, maxVal, getVal, setVal)
-	local card = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 52), Position = UDim2.fromOffset(6, yPos), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, parent)
-	round(card, 8)
+	local card = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 52), Position = UDim2.fromOffset(6, yPos), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, parent) round(card, 8)
 	make("TextLabel", { Size = UDim2.new(0.56, -10, 0, 17), Position = UDim2.fromOffset(10, 5), BackgroundTransparency = 1, Text = titleText, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = TEXT_LIGHT, ZIndex = 10 }, card)
 	make("TextLabel", { Size = UDim2.new(0.56, -10, 0, 15), Position = UDim2.fromOffset(10, 26), BackgroundTransparency = 1, Text = subText, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamMedium, TextSize = 9, TextColor3 = TEXT_MUTED, ZIndex = 10 }, card)
-	local minusBtn = makeCtrl("TextButton", { Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -118, 0.5, -16), BackgroundColor3 = BG_INPUT, Text = "-", Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, card)
-	round(minusBtn, 7)
-	local valBox = makeCtrl("TextBox", { Size = UDim2.fromOffset(42, 32), Position = UDim2.new(1, -80, 0.5, -16), BackgroundColor3 = BG_INPUT, Text = tostring(getVal()), Font = Enum.Font.GothamBlack, TextSize = 13, TextColor3 = GREEN_LIGHT, ClearTextOnFocus = false, BorderSizePixel = 0 }, card)
-	round(valBox, 7)
-	local plusBtn = makeCtrl("TextButton", { Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -36, 0.5, -16), BackgroundColor3 = BG_INPUT, Text = "+", Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, card)
-	round(plusBtn, 7)
-	local function applyValue(newV) local c = clampRange(newV, minVal, maxVal, getVal()) setVal(c) valBox.Text = tostring(c) end
-	onTap(minusBtn, function() applyValue(getVal() - 1) end)
-	onTap(plusBtn, function() applyValue(getVal() + 1) end)
-	valBox.FocusLost:Connect(function() applyValue(valBox.Text) end)
+	local minusBtn = makeCtrl("TextButton", { Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -118, 0.5, -16), BackgroundColor3 = BG_INPUT, Text = "-", Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, card) round(minusBtn, 7)
+	local valBox = makeCtrl("TextBox", { Size = UDim2.fromOffset(42, 32), Position = UDim2.new(1, -80, 0.5, -16), BackgroundColor3 = BG_INPUT, Text = tostring(getVal()), Font = Enum.Font.GothamBlack, TextSize = 13, TextColor3 = GREEN_LIGHT, ClearTextOnFocus = false, BorderSizePixel = 0 }, card) round(valBox, 7)
+	local plusBtn = makeCtrl("TextButton", { Size = UDim2.fromOffset(32, 32), Position = UDim2.new(1, -36, 0.5, -16), BackgroundColor3 = BG_INPUT, Text = "+", Font = Enum.Font.GothamBlack, TextSize = 16, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, card) round(plusBtn, 7)
+	local function applyV(v) local c = clampRange(v, minVal, maxVal, getVal()) setVal(c) valBox.Text = tostring(c) end
+	onTap(minusBtn, function() applyV(getVal() - 1) end) onTap(plusBtn, function() applyV(getVal() + 1) end) valBox.FocusLost:Connect(function() applyV(valBox.Text) end)
 end
 
 do
 	local auraPage = tabPages["AURA"]
-	local auraTopCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, auraPage)
-	round(auraTopCard, 8)
+	local auraTopCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, auraPage) round(auraTopCard, 8)
 	make("TextLabel", { Size = UDim2.new(0.62, -10, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "3D PULSAR AURA (5 RINGS)", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = TEXT_LIGHT, ZIndex = 10 }, auraTopCard)
-	local auraToggleBtn = makeCtrl("TextButton", { Size = UDim2.new(0.32, 0, 0, 28), Position = UDim2.new(0.65, 0, 0.5, -14), BackgroundColor3 = GREEN_DARK, Text = "ON", Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, auraTopCard)
-	round(auraToggleBtn, 7)
-
-	local function syncAuraToggleButton()
-		auraToggleBtn.Text = auraState.enabled and "ON" or "OFF"
-		auraToggleBtn.BackgroundColor3 = auraState.enabled and GREEN_DARK or BG_INPUT
-		auraToggleBtn.TextColor3 = auraState.enabled and TEXT_LIGHT or TEXT_MUTED
-	end
+	local auraToggleBtn = makeCtrl("TextButton", { Size = UDim2.new(0.32, 0, 0, 28), Position = UDim2.new(0.65, 0, 0.5, -14), BackgroundColor3 = GREEN_DARK, Text = "ON", Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, auraTopCard) round(auraToggleBtn, 7)
+	local function syncAuraToggleButton() auraToggleBtn.Text = auraState.enabled and "ON" or "OFF" auraToggleBtn.BackgroundColor3 = auraState.enabled and GREEN_DARK or BG_INPUT auraToggleBtn.TextColor3 = auraState.enabled and TEXT_LIGHT or TEXT_MUTED end
 	onTap(auraToggleBtn, function() setAuraEnabled(not auraState.enabled) syncAuraToggleButton() end)
 
 	makeStepperCard(auraPage, 56, "SPEED", "Range: 2 - 15", 2, 15, function() return auraState.orbitalSpeed end, function(v) auraState.orbitalSpeed = v end)
@@ -1444,25 +1087,15 @@ do
 	makeStepperCard(auraPage, 172, "AURA SIZE", "Range: 2 - 15", 2, 15, function() return auraState.auraSize end, function(v) auraState.auraSize = v end)
 	makeStepperCard(auraPage, 230, "CLOSE / FAR", "Range: 2 (Close) - 20 (Far)", 2, 20, function() return auraState.distance end, function(v) auraState.distance = v end)
 
-	local auraPosCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 48), Position = UDim2.fromOffset(6, 288), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, auraPage)
-	round(auraPosCard, 8)
+	local auraPosCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 48), Position = UDim2.fromOffset(6, 288), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, auraPage) round(auraPosCard, 8)
 	make("TextLabel", { Size = UDim2.new(0.48, -10, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "CHANGE POSITION", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = TEXT_LIGHT, ZIndex = 10 }, auraPosCard)
-	local changePosBtn = makeCtrl("TextButton", { Size = UDim2.new(0.46, 0, 0, 30), Position = UDim2.new(0.51, 0, 0.5, -15), BackgroundColor3 = GREEN_DARK, Text = "BACKWARD", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, auraPosCard)
-	round(changePosBtn, 7)
+	local changePosBtn = makeCtrl("TextButton", { Size = UDim2.new(0.46, 0, 0, 30), Position = UDim2.new(0.51, 0, 0.5, -15), BackgroundColor3 = GREEN_DARK, Text = "BACKWARD", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, auraPosCard) round(changePosBtn, 7)
 	onTap(changePosBtn, function() auraState.positionMode = (auraState.positionMode == "BACKWARD") and "HEAD" or "BACKWARD" changePosBtn.Text = (auraState.positionMode == "HEAD") and "HEAD (UPAR)" or "BACKWARD" end)
 
-	local crownTopCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 344), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, auraPage)
-	round(crownTopCard, 8)
+	local crownTopCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 344), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, auraPage) round(crownTopCard, 8)
 	make("TextLabel", { Size = UDim2.new(0.62, -10, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "👑 GLOWING ROYAL CROWN", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = Color3.fromRGB(255, 224, 115), ZIndex = 10 }, crownTopCard)
-	local crownToggleBtn = makeCtrl("TextButton", { Size = UDim2.new(0.32, 0, 0, 28), Position = UDim2.new(0.65, 0, 0.5, -14), BackgroundColor3 = GREEN_DARK, Text = "ON", Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, crownTopCard)
-	round(crownToggleBtn, 7)
-	onTap(crownToggleBtn, function()
-		local nextCrown = not auraState.crownEnabled
-		setCrownEnabled(nextCrown)
-		if nextCrown and not auraState.enabled then setAuraEnabled(true) syncAuraToggleButton() end
-		crownToggleBtn.Text = auraState.crownEnabled and "ON" or "OFF"
-		crownToggleBtn.BackgroundColor3 = auraState.crownEnabled and GREEN_DARK or BG_INPUT
-	end)
+	local crownToggleBtn = makeCtrl("TextButton", { Size = UDim2.new(0.32, 0, 0, 28), Position = UDim2.new(0.65, 0, 0.5, -14), BackgroundColor3 = GREEN_DARK, Text = "ON", Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, crownTopCard) round(crownToggleBtn, 7)
+	onTap(crownToggleBtn, function() local n = not auraState.crownEnabled setCrownEnabled(n) if n and not auraState.enabled then setAuraEnabled(true) syncAuraToggleButton() end crownToggleBtn.Text = auraState.crownEnabled and "ON" or "OFF" crownToggleBtn.BackgroundColor3 = auraState.crownEnabled and GREEN_DARK or BG_INPUT end)
 
 	makeStepperCard(auraPage, 394, "CROWN SPEED", "Range: 2 - 15", 2, 15, function() return auraState.crownSpeed end, function(v) auraState.crownSpeed = v end)
 	makeStepperCard(auraPage, 452, "CROWN SIZE", "Range: 2 - 15", 2, 15, function() return auraState.crownSize end, function(v) auraState.crownSize = v end)
@@ -1471,229 +1104,97 @@ end
 
 do
 	local specialPage = tabPages["SPECIAL AURA"]
-	local ufoTopCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, specialPage)
-	round(ufoTopCard, 8)
+	local ufoTopCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, specialPage) round(ufoTopCard, 8)
 	make("TextLabel", { Size = UDim2.new(0.62, -10, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "🛸 SAUCER UFO AURA", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = Color3.fromRGB(110, 230, 255), ZIndex = 10 }, ufoTopCard)
-	local ufoToggleBtn = makeCtrl("TextButton", { Size = UDim2.new(0.32, 0, 0, 28), Position = UDim2.new(0.65, 0, 0.5, -14), BackgroundColor3 = GREEN_DARK, Text = "ON", Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, ufoTopCard)
-	round(ufoToggleBtn, 7)
-
-	local function syncUfoToggleButton()
-		ufoToggleBtn.Text = ufoState.enabled and "ON" or "OFF"
-		ufoToggleBtn.BackgroundColor3 = ufoState.enabled and GREEN_DARK or BG_INPUT
-		ufoToggleBtn.TextColor3 = ufoState.enabled and TEXT_LIGHT or TEXT_MUTED
-	end
-
-	onTap(ufoToggleBtn, function()
-		setUfoEnabled(not ufoState.enabled)
-		syncUfoToggleButton()
-		syncRailgunMiniButtons()
-	end)
+	local ufoToggleBtn = makeCtrl("TextButton", { Size = UDim2.new(0.32, 0, 0, 28), Position = UDim2.new(0.65, 0, 0.5, -14), BackgroundColor3 = GREEN_DARK, Text = "ON", Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, ufoTopCard) round(ufoToggleBtn, 7)
+	local function syncUfoToggleButton() ufoToggleBtn.Text = ufoState.enabled and "ON" or "OFF" ufoToggleBtn.BackgroundColor3 = ufoState.enabled and GREEN_DARK or BG_INPUT ufoToggleBtn.TextColor3 = ufoState.enabled and TEXT_LIGHT or TEXT_MUTED end
+	onTap(ufoToggleBtn, function() setUfoEnabled(not ufoState.enabled) syncUfoToggleButton() syncRailgunMiniButtons() end)
 
 	makeStepperCard(specialPage, 56, "UFO SPEED", "Range: 2 - 15", 2, 15, function() return ufoState.speed end, function(v) ufoState.speed = v end)
 	makeStepperCard(specialPage, 114, "UFO SIZE", "Range: 2 - 15", 2, 15, function() return ufoState.size end, function(v) ufoState.size = v end)
 	makeStepperCard(specialPage, 172, "UFO HEIGHT", "Range: 2 - 15", 2, 15, function() return ufoState.height end, function(v) ufoState.height = v end)
 
-	local spinHeadCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 230), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, specialPage)
-	round(spinHeadCard, 8)
+	local spinHeadCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 230), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, specialPage) round(spinHeadCard, 8)
 	make("TextLabel", { Size = UDim2.new(0.60, -10, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "SPINING AROUND HEAD", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_LIGHT, ZIndex = 10 }, spinHeadCard)
-	local spinHeadBtn = makeCtrl("TextButton", { Size = UDim2.new(0.34, 0, 0, 28), Position = UDim2.new(0.63, 0, 0.5, -14), BackgroundColor3 = BG_INPUT, Text = "OFF", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_MUTED, BorderSizePixel = 0 }, spinHeadCard)
-	round(spinHeadBtn, 7)
-	onTap(spinHeadBtn, function()
-		ufoState.spinAroundHead = not ufoState.spinAroundHead
-		if ufoState.spinAroundHead and not ufoState.enabled then
-			setUfoEnabled(true)
-			syncUfoToggleButton()
-		end
-		spinHeadBtn.Text = ufoState.spinAroundHead and "ON" or "OFF"
-		spinHeadBtn.BackgroundColor3 = ufoState.spinAroundHead and GREEN_DARK or BG_INPUT
-		spinHeadBtn.TextColor3 = ufoState.spinAroundHead and TEXT_LIGHT or TEXT_MUTED
-	end)
+	local spinHeadBtn = makeCtrl("TextButton", { Size = UDim2.new(0.34, 0, 0, 28), Position = UDim2.new(0.63, 0, 0.5, -14), BackgroundColor3 = BG_INPUT, Text = "OFF", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_MUTED, BorderSizePixel = 0 }, spinHeadCard) round(spinHeadBtn, 7)
+	onTap(spinHeadBtn, function() ufoState.spinAroundHead = not ufoState.spinAroundHead if ufoState.spinAroundHead and not ufoState.enabled then setUfoEnabled(true) syncUfoToggleButton() end spinHeadBtn.Text = ufoState.spinAroundHead and "ON" or "OFF" spinHeadBtn.BackgroundColor3 = ufoState.spinAroundHead and GREEN_DARK or BG_INPUT spinHeadBtn.TextColor3 = ufoState.spinAroundHead and TEXT_LIGHT or TEXT_MUTED end)
 
-	local railgunCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 280), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, specialPage)
-	round(railgunCard, 8)
+	local railgunCard = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 44), Position = UDim2.fromOffset(6, 280), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, specialPage) round(railgunCard, 8)
 	make("TextLabel", { Size = UDim2.new(0.60, -10, 1, 0), Position = UDim2.fromOffset(10, 0), BackgroundTransparency = 1, Text = "RAILGUN", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = Color3.fromRGB(115, 205, 255), ZIndex = 10 }, railgunCard)
-	local railgunBtn = makeCtrl("TextButton", { Size = UDim2.new(0.34, 0, 0, 28), Position = UDim2.new(0.63, 0, 0.5, -14), BackgroundColor3 = BG_INPUT, Text = "OFF", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_MUTED, BorderSizePixel = 0 }, railgunCard)
-	round(railgunBtn, 7)
+	local railgunBtn = makeCtrl("TextButton", { Size = UDim2.new(0.34, 0, 0, 28), Position = UDim2.new(0.63, 0, 0.5, -14), BackgroundColor3 = BG_INPUT, Text = "OFF", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = TEXT_MUTED, BorderSizePixel = 0 }, railgunCard) round(railgunBtn, 7)
 	onTap(railgunBtn, function()
 		ufoState.railgunEnabled = not ufoState.railgunEnabled
-		if ufoState.railgunEnabled and not ufoState.enabled then
-			setUfoEnabled(true)
-			syncUfoToggleButton()
-		end
+		if ufoState.railgunEnabled and not ufoState.enabled then setUfoEnabled(true) syncUfoToggleButton() end
 		railgunGui.Enabled = ufoState.railgunEnabled
-		if not ufoState.railgunEnabled then
-			ufoState.autoShoot = false
-			ufoState.clickShoot = false
-			stopUfoFly()
-			syncRailgunMiniButtons()
-			clearRailgunBolts()
-		end
-		railgunBtn.Text = ufoState.railgunEnabled and "ON" or "OFF"
-		railgunBtn.BackgroundColor3 = ufoState.railgunEnabled and GREEN_DARK or BG_INPUT
-		railgunBtn.TextColor3 = ufoState.railgunEnabled and TEXT_LIGHT or TEXT_MUTED
+		if not ufoState.railgunEnabled then ufoState.autoShoot = false ufoState.clickShoot = false stopUfoFly() syncRailgunMiniButtons() clearRailgunBolts() end
+		railgunBtn.Text = ufoState.railgunEnabled and "ON" or "OFF" railgunBtn.BackgroundColor3 = ufoState.railgunEnabled and GREEN_DARK or BG_INPUT railgunBtn.TextColor3 = ufoState.railgunEnabled and TEXT_LIGHT or TEXT_MUTED
 	end)
 end
--- ===== AURA HUB V8 (PART 10/10) =====
+-- ===== AURA HUB V8 (PART 12/12) =====
 do
 	local settingPage = tabPages["SETTING"]
-	local uiScaleInst = mainFrame:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-	uiScaleInst.Scale = 1
-	uiScaleInst.Parent = mainFrame
-
-	local profileSection = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 88), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, settingPage)
-	round(profileSection, 9)
-	local avatarWrap = makeCtrl("Frame", { Size = UDim2.fromOffset(64, 64), Position = UDim2.new(0, 12, 0.5, -32), BackgroundColor3 = BG_INPUT, BorderSizePixel = 0, ZIndex = 10 }, profileSection)
-	round(avatarWrap, 999)
-	local avatarImg = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=150&h=150", ScaleType = Enum.ScaleType.Crop, ZIndex = 11 }, avatarWrap)
-	round(avatarImg, 999)
-	task.spawn(function()
-		local ok, thumb = pcall(function() return Players:GetUserThumbnailAsync(localPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end)
-		if ok and thumb and avatarImg and avatarImg.Parent then avatarImg.Image = thumb end
-	end)
+	local uiScaleInst = mainFrame:FindFirstChildOfClass("UIScale") or Instance.new("UIScale") uiScaleInst.Scale = 1 uiScaleInst.Parent = mainFrame
+	local profileSection = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 88), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, settingPage) round(profileSection, 9)
+	local avatarWrap = makeCtrl("Frame", { Size = UDim2.fromOffset(64, 64), Position = UDim2.new(0, 12, 0.5, -32), BackgroundColor3 = BG_INPUT, BorderSizePixel = 0, ZIndex = 10 }, profileSection) round(avatarWrap, 999)
+	local avatarImg = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=150&h=150", ScaleType = Enum.ScaleType.Crop, ZIndex = 11 }, avatarWrap) round(avatarImg, 999)
+	task.spawn(function() local ok, thumb = pcall(function() return Players:GetUserThumbnailAsync(localPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end) if ok and thumb and avatarImg and avatarImg.Parent then avatarImg.Image = thumb end end)
 	make("TextLabel", { Size = UDim2.new(1, -92, 0, 22), Position = UDim2.fromOffset(86, 18), BackgroundTransparency = 1, Text = localPlayer.DisplayName .. " (@" .. localPlayer.Name .. ")", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 13, TextColor3 = TEXT_LIGHT, ZIndex = 10 }, profileSection)
 	make("TextLabel", { Size = UDim2.new(1, -92, 0, 20), Position = UDim2.fromOffset(86, 44), BackgroundTransparency = 1, Text = "OWNER👑", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = Color3.fromRGB(255, 215, 95), ZIndex = 10 }, profileSection)
 
-	local uiSizeSection = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 68), Position = UDim2.fromOffset(6, 100), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, settingPage)
-	round(uiSizeSection, 9)
+	local uiSizeSection = makeCtrl("Frame", { Size = UDim2.new(1, -12, 0, 68), Position = UDim2.fromOffset(6, 100), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0 }, settingPage) round(uiSizeSection, 9)
 	make("TextLabel", { Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 6), BackgroundTransparency = 1, Text = "UI SIZE (80 / 90 / 100 / 110)", TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = TEXT_MUTED, ZIndex = 10 }, uiSizeSection)
 	local sizeBtnMap = {}
 	for idx, szVal in ipairs({ 80, 90, 100, 110 }) do
-		local b = makeCtrl("TextButton", { Size = UDim2.new(0.25, -9, 0, 30), Position = UDim2.new((idx - 1) * 0.25, 6, 0, 28), BackgroundColor3 = (szVal == 100) and GREEN_DARK or BG_INPUT, Text = tostring(szVal), Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = (szVal == 100) and TEXT_LIGHT or TEXT_MUTED, BorderSizePixel = 0 }, uiSizeSection)
-		round(b, 7)
-		sizeBtnMap[szVal] = b
-		onTap(b, function() uiScaleInst.Scale = szVal / 100 for pKey, btn in pairs(sizeBtnMap) do btn.BackgroundColor3 = (pKey == szVal) and GREEN_DARK or BG_INPUT end end)
+		local b = makeCtrl("TextButton", { Size = UDim2.new(0.25, -9, 0, 30), Position = UDim2.new((idx - 1) * 0.25, 6, 0, 28), BackgroundColor3 = (szVal == 100) and GREEN_DARK or BG_INPUT, Text = tostring(szVal), Font = Enum.Font.GothamBlack, TextSize = 12, TextColor3 = (szVal == 100) and TEXT_LIGHT or TEXT_MUTED, BorderSizePixel = 0 }, uiSizeSection) round(b, 7)
+		sizeBtnMap[szVal] = b onTap(b, function() uiScaleInst.Scale = szVal / 100 for k, btn in pairs(sizeBtnMap) do btn.BackgroundColor3 = (k == szVal) and GREEN_DARK or BG_INPUT end end)
 	end
 
-	local codeBgBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 176), BackgroundColor3 = GREEN_DARK, Text = "BACKGROUND CODING: ON", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, settingPage)
-	round(codeBgBtn, 7)
-	onTap(codeBgBtn, function()
-		codeBgHolder.Visible = not codeBgHolder.Visible
-		codeBgBtn.Text = codeBgHolder.Visible and "BACKGROUND CODING: ON" or "BACKGROUND CODING: OFF"
-		codeBgBtn.BackgroundColor3 = codeBgHolder.Visible and GREEN_DARK or BG_INPUT
-	end)
+	local codeBgBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 176), BackgroundColor3 = GREEN_DARK, Text = "BACKGROUND CODING: ON", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, settingPage) round(codeBgBtn, 7)
+	onTap(codeBgBtn, function() codeBgHolder.Visible = not codeBgHolder.Visible codeBgBtn.Text = codeBgHolder.Visible and "BACKGROUND CODING: ON" or "BACKGROUND CODING: OFF" codeBgBtn.BackgroundColor3 = codeBgHolder.Visible and GREEN_DARK or BG_INPUT end)
 
-	local overheadBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 214), BackgroundColor3 = GREEN_DARK, Text = "HEAD BANNER (RAINBOW/BLOOD): ON", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, settingPage)
-	round(overheadBtn, 7)
-	onTap(overheadBtn, function()
-		local nextState = not overheadEnabled
-		setOverheadBannerEnabled(nextState)
-		overheadBtn.Text = nextState and "HEAD BANNER (RAINBOW/BLOOD): ON" or "HEAD BANNER (RAINBOW/BLOOD): OFF"
-		overheadBtn.BackgroundColor3 = nextState and GREEN_DARK or BG_INPUT
-	end)
+	local overheadBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 214), BackgroundColor3 = GREEN_DARK, Text = "HEAD BANNER (RAINBOW/BLOOD): ON", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0 }, settingPage) round(overheadBtn, 7)
+	onTap(overheadBtn, function() local n = not overheadEnabled setOverheadBannerEnabled(n) overheadBtn.Text = n and "HEAD BANNER (RAINBOW/BLOOD): ON" or "HEAD BANNER (RAINBOW/BLOOD): OFF" overheadBtn.BackgroundColor3 = n and GREEN_DARK or BG_INPUT end)
 
-	local antiLagBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 252), BackgroundColor3 = BG_INPUT, Text = "ANTI LAG MODE: OFF", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_MUTED, BorderSizePixel = 0 }, settingPage)
-	round(antiLagBtn, 7)
+	local antiLagBtn = makeCtrl("TextButton", { Size = UDim2.new(1, -12, 0, 32), Position = UDim2.fromOffset(6, 252), BackgroundColor3 = BG_INPUT, Text = "ANTI LAG MODE: OFF", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = TEXT_MUTED, BorderSizePixel = 0 }, settingPage) round(antiLagBtn, 7)
 	onTap(antiLagBtn, function()
-		antiLagEnabled = not antiLagEnabled
-		codeBgHolder.Visible = not antiLagEnabled
-		antiLagBtn.Text = antiLagEnabled and "ANTI LAG MODE: ON" or "ANTI LAG MODE: OFF"
-		antiLagBtn.BackgroundColor3 = antiLagEnabled and GREEN_DARK or BG_INPUT
-		if antiLagEnabled then
-			stopUfoFly()
-			destroyAuraRig() destroyCrownRig() destroyUfoRig() removeOverheadBanner()
-			pcall(function() game:GetService("Lighting").GlobalShadows = false end)
-		else
-			if auraState.enabled then buildPulsarRig() end
-			if auraState.crownEnabled then buildCrownRig() end
-			if ufoState.enabled then buildDetailedUfoRig() end
-			if overheadEnabled and localPlayer and localPlayer.Character then attachOverheadBanner(localPlayer.Character) end
-		end
+		antiLagEnabled = not antiLagEnabled codeBgHolder.Visible = not antiLagEnabled antiLagBtn.Text = antiLagEnabled and "ANTI LAG MODE: ON" or "ANTI LAG MODE: OFF" antiLagBtn.BackgroundColor3 = antiLagEnabled and GREEN_DARK or BG_INPUT
+		if antiLagEnabled then stopUfoFly() destroyAuraRig() destroyCrownRig() destroyUfoRig() removeOverheadBanner() pcall(function() game:GetService("Lighting").GlobalShadows = false end)
+		else if auraState.enabled then buildPulsarRig() end if auraState.crownEnabled then buildCrownRig() end if ufoState.enabled then buildDetailedUfoRig() end if overheadEnabled and localPlayer and localPlayer.Character then attachOverheadBanner(localPlayer.Character) end end
 	end)
 end
 
 do
-	local creditPage = tabPages["CREDIT"]
-	local cardH = 278
-
-	local profileCard = makeCtrl("Frame", { Size = UDim2.new(0.48, -8, 0, cardH), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0, ClipsDescendants = false, ZIndex = 10 }, creditPage)
-	round(profileCard, 10)
-
-	local creditAvatarWrap = makeCtrl("Frame", { Size = UDim2.fromOffset(72, 72), Position = UDim2.new(0.5, -36, 0, 14), BackgroundColor3 = BG_INPUT, BorderSizePixel = 0, ZIndex = 12 }, profileCard)
-	round(creditAvatarWrap, 999)
-	local creditAvatarImg = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=150&h=150", ScaleType = Enum.ScaleType.Crop, ZIndex = 13 }, creditAvatarWrap)
-	round(creditAvatarImg, 999)
-
+	local creditPage = tabPages["CREDIT"] local cardH = 278
+	local profileCard = makeCtrl("Frame", { Size = UDim2.new(0.48, -8, 0, cardH), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0, ZIndex = 10 }, creditPage) round(profileCard, 10)
+	local creditAvatarWrap = makeCtrl("Frame", { Size = UDim2.fromOffset(72, 72), Position = UDim2.new(0.5, -36, 0, 14), BackgroundColor3 = BG_INPUT, BorderSizePixel = 0, ZIndex = 12 }, profileCard) round(creditAvatarWrap, 999)
+	local creditAvatarImg = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(localPlayer.UserId) .. "&w=150&h=150", ScaleType = Enum.ScaleType.Crop, ZIndex = 13 }, creditAvatarWrap) round(creditAvatarImg, 999)
 	local creatorIdText = tostring(localPlayer.UserId)
-	task.spawn(function()
-		local okId, uid = pcall(function() return Players:GetUserIdFromNameAsync(CREATOR_ROBLOX) end)
-		if okId and uid then
-			creatorIdText = tostring(uid)
-			local okThumb, url = pcall(function() return Players:GetUserThumbnailAsync(uid, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end)
-			if okThumb and url and creditAvatarImg and creditAvatarImg.Parent then creditAvatarImg.Image = url end
-		end
-	end)
+	task.spawn(function() local okId, uid = pcall(function() return Players:GetUserIdFromNameAsync(CREATOR_ROBLOX) end) if okId and uid then creatorIdText = tostring(uid) local okT, url = pcall(function() return Players:GetUserThumbnailAsync(uid, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end) if okT and url and creditAvatarImg and creditAvatarImg.Parent then creditAvatarImg.Image = url end end end)
+	local cNameLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 20), Position = UDim2.fromOffset(6, 94), BackgroundTransparency = 1, Text = "@" .. CREATOR_ROBLOX, Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = TEXT_LIGHT, ZIndex = 13 }, profileCard) addTextConstraint(cNameLbl, 9, 14)
+	local oTagLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.fromOffset(6, 116), BackgroundTransparency = 1, Text = "OWNER👑", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = Color3.fromRGB(255, 215, 95), ZIndex = 13 }, profileCard) addTextConstraint(oTagLbl, 9, 13)
+	local copyIdBtn = makeCtrl("TextButton", { Size = UDim2.fromOffset(92, 28), Position = UDim2.new(0.5, -46, 0, 144), BackgroundColor3 = BG_INPUT, Text = "Copy ID", Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0, ZIndex = 13 }, profileCard) round(copyIdBtn, 6)
+	onTap(copyIdBtn, function() if typeof(setclipboard) == "function" then pcall(setclipboard, creatorIdText) copyIdBtn.Text = "Copied!" task.wait(1) if copyIdBtn and copyIdBtn.Parent then copyIdBtn.Text = "Copy ID" end end end)
+	local madeByLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.new(0, 6, 1, -26), BackgroundTransparency = 1, Text = "made by hamza", Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = TEXT_MUTED, ZIndex = 13 }, profileCard) addTextConstraint(madeByLbl, 8, 12)
 
-	local creatorNameLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 20), Position = UDim2.fromOffset(6, 94), BackgroundTransparency = 1, Text = "@" .. CREATOR_ROBLOX, Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = TEXT_LIGHT, ZIndex = 13 }, profileCard)
-	addTextConstraint(creatorNameLbl, 9, 14)
-
-	local ownerTagLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.fromOffset(6, 116), BackgroundTransparency = 1, Text = "OWNER👑", Font = Enum.Font.GothamBlack, TextSize = 11, TextColor3 = Color3.fromRGB(255, 215, 95), ZIndex = 13 }, profileCard)
-	addTextConstraint(ownerTagLbl, 9, 13)
-
-	local copyIdBtn = makeCtrl("TextButton", { Size = UDim2.fromOffset(92, 28), Position = UDim2.new(0.5, -46, 0, 144), BackgroundColor3 = BG_INPUT, Text = "Copy ID", Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = TEXT_LIGHT, BorderSizePixel = 0, ZIndex = 13 }, profileCard)
-	round(copyIdBtn, 6)
-	onTap(copyIdBtn, function()
-		if typeof(setclipboard) == "function" then
-			pcall(setclipboard, creatorIdText)
-			copyIdBtn.Text = "Copied!"
-			task.wait(1)
-			if copyIdBtn and copyIdBtn.Parent then copyIdBtn.Text = "Copy ID" end
-		end
-	end)
-
-	local madeByLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 18), Position = UDim2.new(0, 6, 1, -26), BackgroundTransparency = 1, Text = "made by hamza", Font = Enum.Font.GothamBold, TextSize = 10, TextColor3 = TEXT_MUTED, ZIndex = 13 }, profileCard)
-	addTextConstraint(madeByLbl, 8, 12)
-
-	local contactCard = makeCtrl("Frame", { Size = UDim2.new(0.52, -8, 0, cardH), Position = UDim2.new(0.48, 2, 0, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0, ClipsDescendants = false, ZIndex = 10 }, creditPage)
-	round(contactCard, 10)
-
-	local contactTitleLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 16), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, Text = "CONTACT", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = GREEN_LIGHT, ZIndex = 13 }, contactCard)
-	addTextConstraint(contactTitleLbl, 9, 12)
-
-	local function makeContactRow(parent, yPos, topLbl, valText)
-		local row = makeCtrl("TextButton", { Size = UDim2.new(1, -14, 0, 56), Position = UDim2.fromOffset(7, yPos), BackgroundColor3 = BG_INPUT, Text = "", BorderSizePixel = 0, ZIndex = 12 }, parent)
-		round(row, 7)
-		local tLbl = make("TextLabel", { Size = UDim2.new(1, -10, 0, 15), Position = UDim2.fromOffset(6, 5), BackgroundTransparency = 1, Text = topLbl, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = TEXT_MUTED, ZIndex = 13 }, row)
-		addTextConstraint(tLbl, 8, 11)
-		local vLbl = make("TextLabel", { Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(6, 24), BackgroundTransparency = 1, Text = valText, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = TEXT_LIGHT, ZIndex = 13 }, row)
-		addTextConstraint(vLbl, 8, 12)
-		onTap(row, function()
-			if typeof(setclipboard) == "function" then
-				pcall(setclipboard, valText)
-				vLbl.Text = "Copied!"
-				task.wait(0.9)
-				if vLbl and vLbl.Parent then vLbl.Text = valText end
-			end
-		end)
+	local contactCard = makeCtrl("Frame", { Size = UDim2.new(0.52, -8, 0, cardH), Position = UDim2.new(0.48, 2, 0, 6), BackgroundColor3 = BG_PANEL, BorderSizePixel = 0, ZIndex = 10 }, creditPage) round(contactCard, 10)
+	local cTitleLbl = make("TextLabel", { Size = UDim2.new(1, -12, 0, 16), Position = UDim2.fromOffset(6, 6), BackgroundTransparency = 1, Text = "CONTACT", Font = Enum.Font.GothamBlack, TextSize = 10, TextColor3 = GREEN_LIGHT, ZIndex = 13 }, contactCard) addTextConstraint(cTitleLbl, 9, 12)
+	local function mkRow(yP, tTxt, vTxt)
+		local row = makeCtrl("TextButton", { Size = UDim2.new(1, -14, 0, 56), Position = UDim2.fromOffset(7, yP), BackgroundColor3 = BG_INPUT, Text = "", BorderSizePixel = 0, ZIndex = 12 }, contactCard) round(row, 7)
+		local tL = make("TextLabel", { Size = UDim2.new(1, -10, 0, 15), Position = UDim2.fromOffset(6, 5), BackgroundTransparency = 1, Text = tTxt, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 9, TextColor3 = TEXT_MUTED, ZIndex = 13 }, row) addTextConstraint(tL, 8, 11)
+		local vL = make("TextLabel", { Size = UDim2.new(1, -10, 0, 24), Position = UDim2.fromOffset(6, 24), BackgroundTransparency = 1, Text = vTxt, TextXAlignment = Enum.TextXAlignment.Left, Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = TEXT_LIGHT, ZIndex = 13 }, row) addTextConstraint(vL, 8, 12)
+		onTap(row, function() if typeof(setclipboard) == "function" then pcall(setclipboard, vTxt) vL.Text = "Copied!" task.wait(0.9) if vL and vL.Parent then vL.Text = vTxt end end end)
 	end
-
-	makeContactRow(contactCard, 28, "ROBLOX", CREATOR_ROBLOX)
-	makeContactRow(contactCard, 92, "INSTAGRAM", "@" .. CREATOR_INSTA)
-	makeContactRow(contactCard, 156, "DISCORD", CREATOR_DISCORD)
+	mkRow(28, "ROBLOX", CREATOR_ROBLOX) mkRow(92, "INSTAGRAM", "@" .. CREATOR_INSTA) mkRow(156, "DISCORD", CREATOR_DISCORD)
 
 	local uiVisible = true
-	local function setUiVisible(vis)
-		uiVisible = not not vis
-		mainFrame.Visible = uiVisible
-		if openUiBtn and openUiBtn.Parent then
-			openUiBtn.Text = uiVisible and "CLOSE UI" or "OPEN UI"
-			openUiBtn.BackgroundColor3 = uiVisible and BG_DARK or GREEN_DARK
-		end
-	end
-	onTap(openUiBtn, function() setUiVisible(not uiVisible) end)
-	onTap(closeBtn, function() setUiVisible(false) end)
+	local function setUiVisible(vis) uiVisible = not not vis mainFrame.Visible = uiVisible if openUiBtn and openUiBtn.Parent then openUiBtn.Text = uiVisible and "CLOSE UI" or "OPEN UI" openUiBtn.BackgroundColor3 = uiVisible and BG_DARK or GREEN_DARK end end
+	onTap(openUiBtn, function() setUiVisible(not uiVisible) end) onTap(closeBtn, function() setUiVisible(false) end)
 
 	screenGui.AncestryChanged:Connect(function(_, parent)
 		if not parent then
-			stopUfoFly()
-			destroyAuraRig()
-			destroyCrownRig()
-			destroyUfoRig()
-			removeOverheadBanner()
-			if auraFolder and auraFolder.Parent then pcall(function() auraFolder:Destroy() end) end
-			if crownFolder and crownFolder.Parent then pcall(function() crownFolder:Destroy() end) end
-			if ufoFolder and ufoFolder.Parent then pcall(function() ufoFolder:Destroy() end) end
-			if toggleGui and toggleGui.Parent then pcall(function() toggleGui:Destroy() end) end
-			if railgunGui and railgunGui.Parent then pcall(function() railgunGui:Destroy() end) end
+			stopUfoFly() destroyAuraRig() destroyCrownRig() destroyUfoRig() removeOverheadBanner()
+			for _, f in ipairs({ auraFolder, crownFolder, ufoFolder }) do if f and f.Parent then pcall(function() f:Destroy() end) end end
+			for _, g in ipairs({ toggleGui, railgunGui, flyScopeGui }) do if g and g.Parent then pcall(function() g:Destroy() end) end end
 		end
 	end)
 end
